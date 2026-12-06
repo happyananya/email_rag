@@ -11,6 +11,10 @@ class Settings:
     # Database: DATABASE_URL for local dev, DB_SECRET_ARN (RDS-generated secret) in AWS.
     database_url: str | None
     db_secret_arn: str | None
+    # Role the app switches to after connecting; row-level security applies to it ("" disables).
+    db_app_role: str
+    # KMS key that wraps the per-tenant data keys (services/crypto.py).
+    data_key_id: str
     email_bucket: str
     ingest_queue_url: str
     backfill_state_machine_arn: str
@@ -35,6 +39,8 @@ def settings() -> Settings:
         aws_region=env("AWS_REGION", "us-east-1"),
         database_url=env("DATABASE_URL"),
         db_secret_arn=env("DB_SECRET_ARN"),
+        db_app_role=env("DB_APP_ROLE", "emailrag_app"),
+        data_key_id=env("DATA_KEY_ID", "alias/email-rag-data"),
         email_bucket=env("EMAIL_BUCKET", "email-rag-local"),
         ingest_queue_url=env("INGEST_QUEUE_URL", ""),
         backfill_state_machine_arn=env("BACKFILL_STATE_MACHINE_ARN", ""),

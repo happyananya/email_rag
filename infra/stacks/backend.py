@@ -99,6 +99,7 @@ class BackendStack(Stack):
         env = {
             "DB_SECRET_ARN": data.db.secret.secret_arn,
             "EMAIL_BUCKET": data.email_bucket.bucket_name,
+            "DATA_KEY_ID": data.key.key_arn,
             "INGEST_QUEUE_URL": queue.queue_url,
             "GOOGLE_CLIENT_SECRET_ARN": data.google_client_secret.secret_arn,
             "WEBHOOK_SECRET_ARN": data.webhook_secret.secret_arn,
@@ -131,6 +132,8 @@ class BackendStack(Stack):
             )
             data.db.secret.grant_read(f)
             data.email_bucket.grant_read_write(f)
+            # Per-tenant data keys: generated and unwrapped under the tenant's encryption context.
+            data.key.grant(f, "kms:GenerateDataKey", "kms:Decrypt")
             data.google_client_secret.grant_read(f)
             f.add_to_role_policy(oauth_secrets_policy)
             return f

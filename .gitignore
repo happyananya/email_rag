@@ -29,3 +29,6 @@ frontend/.env.local
 .DS_Store
 .idea/
 .vscode/
+
+# RAG eval outputs
+backend/evals/results/

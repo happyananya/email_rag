@@ -17,8 +17,38 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e '.[dev]'
-      - run: ruff check src tests
-      - run: pytest -q
+      - run: ruff check src tests evals
+      - run: pytest -q --ignore=tests/integration
+
+  backend-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.6-pg16-bookworm
+        env:
+          POSTGRES_USER: emailrag
+          POSTGRES_PASSWORD: emailrag
+          POSTGRES_DB: emailrag
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U emailrag" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://emailrag:emailrag@localhost:5432/emailrag
+      TEST_DATABASE_URL: postgresql://emailrag:emailrag@localhost:5432/emailrag
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]'
+      - name: Apply migrations
+        run: python -m email_rag.handlers.migrate
+      - name: Integration tests (API, row-level security, repository)
+        run: pytest -q tests/integration
 
   frontend:
     runs-on: ubuntu-latest
@@ -56,7 +86,7 @@ jobs:
 
   deploy-dev:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
-    needs: [backend, frontend, infra]
+    needs: [backend, backend-integration, frontend, infra]
     runs-on: ubuntu-latest
     environment: dev
     permissions:

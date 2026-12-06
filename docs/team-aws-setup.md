@@ -323,10 +323,10 @@ OAuth client and consent screen, and B owns the Pub/Sub topic and push subscript
 - [x] C3. After the first successful Lambda invocation, tighten Bedrock `resources` from `*` to the
       final foundation-model and inference-profile ARNs.
 - [ ] C4. Measure latency: summary < ~10 s, draft < ~15 s. Tune `max_tokens` or evaluate another model if needed.
-- [ ] C5. Build a small RAG eval set (20–30 questions with known answers from a test inbox); tune chunk size and `RAG_TOP_K`.
+- [ ] C5. (Eval set built in backend/evals; run make rag-eval and record results.) Build a small RAG eval set (20–30 questions with known answers from a test inbox); tune chunk size and `RAG_TOP_K`.
 - [x] C6. API Gateway: throttling per stage, access logging, request validation.
 - [x] C7. Summary caching: return the stored summary unless the thread has new messages.
-- [ ] C8. API integration tests (local Postgres + mocked Bedrock).
+- [x] C8. API integration tests (local Postgres + mocked Bedrock).
 
 ### D. Frontend, Auth & Security
 
@@ -336,8 +336,8 @@ OAuth client and consent screen, and B owns the Pub/Sub topic and push subscript
 - [ ] D4. Cognito: confirm email verification works; decide on optional MFA for app users.
 - [ ] D5. Verify the CloudFront security response-headers policy and static-route rewrites after deploy.
 - [ ] D6. Optional custom domain: Route 53 hosted zone + `-c domainName=... -c hostedZoneName=...`.
-- [ ] D7. **Per-tenant encryption** (promised in the proposal): design and implement either a KMS key per user or envelope encryption with a per-tenant data key + encryption context.
-- [ ] D8. Postgres **row-level security** policies (with B) as a second safeguard on top of the `user_id` filters.
+- [x] D7. **Per-tenant encryption** (promised in the proposal): design and implement either a KMS key per user or envelope encryption with a per-tenant data key + encryption context.
+- [x] D8. Postgres **row-level security** policies (with B) as a second safeguard on top of the `user_id` filters.
 - [ ] D9. Replace the webhook `?token=` check with verification of Pub/Sub's signed OIDC token (with B).
 - [x] D10. UI polish: loading states, inline errors/status, empty states, mobile layout.
 

@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.12",         # Claude Messages API via the Bedrock Runtime endpoint
     "boto3>=1.35",
+    "cryptography>=43",        # per-tenant AES-GCM envelope encryption
     "httpx>=0.27",
     "psycopg[binary]>=3.2",
     "pgvector>=0.3",
@@ -25,7 +26,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 
 [tool.ruff]
 line-length = 110

@@ -1,4 +1,4 @@
-.PHONY: setup backend-setup infra-setup frontend-setup db-up migrate test test-integration lint frontend-dev frontend-build synth deploy outputs dlq-status dlq-peek dlq-redrive
+.PHONY: setup backend-setup infra-setup frontend-setup db-up migrate test test-integration lint frontend-dev frontend-build synth deploy outputs dlq-status dlq-peek dlq-redrive rag-eval
 
 PY ?= python3.12
 CDK ?= npx -y aws-cdk@latest
@@ -24,14 +24,20 @@ migrate:
 		.venv/bin/python -m email_rag.handlers.migrate
 
 test:
-	cd backend && .venv/bin/pytest -q
+	cd backend && .venv/bin/pytest -q --ignore=tests/integration
 
 test-integration: db-up migrate
 	cd backend && TEST_DATABASE_URL=$${TEST_DATABASE_URL:-postgresql://emailrag:emailrag@localhost:5433/emailrag} \
 		.venv/bin/pytest -q tests/integration
 
+# Inbox Q&A eval against the real Bedrock models (small cost). Example:
+#   make rag-eval ARGS="--chunk-chars 800 1500 --top-k 4 8 12 --show-failures"
+rag-eval: db-up migrate
+	cd backend && DATABASE_URL=$${DATABASE_URL:-postgresql://emailrag:emailrag@localhost:5433/emailrag} \
+		.venv/bin/python -m evals.run_rag_eval $(ARGS)
+
 lint:
-	cd backend && .venv/bin/ruff check src tests
+	cd backend && .venv/bin/ruff check src tests evals
 	cd frontend && npm run lint
 
 frontend-dev:

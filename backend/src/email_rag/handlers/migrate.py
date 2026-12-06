@@ -12,6 +12,9 @@ def run() -> list[str]:
     applied = []
     # Plain connection: pgvector types may not exist yet, so don't register them here.
     with psycopg.connect(_dsn(), autocommit=True) as conn:
+        # Tables use FORCE ROW LEVEL SECURITY, which also binds the owner; data migrations must
+        # see every tenant's rows.
+        conn.execute("SELECT set_config('app.rls_bypass', 'on', false)")
         conn.execute(
             "CREATE TABLE IF NOT EXISTS schema_migrations "
             "(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"

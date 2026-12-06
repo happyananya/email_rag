@@ -43,7 +43,7 @@ def load_thread(user_id: str, account_id: str, thread_id: str) -> list[dict]:
         raise NotFoundError("thread not found")
     out = []
     for r in rows:
-        parsed = parse_raw(storage.get_raw_email(r["s3_key"]))
+        parsed = parse_raw(storage.get_raw_email(r["s3_key"], user_id))
         out.append({
             "id": str(r["id"]),
             "subject": r["subject"],

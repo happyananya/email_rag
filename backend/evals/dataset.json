@@ -1,0 +1,121 @@
+{
+  "description": "Synthetic inbox for a fictional company (Harborview Labs). All people, companies and addresses are made up. Each question lists the emails that contain its answer and keyword groups the answer must include (every group must match; any alternative within a group counts).",
+  "emails": [
+    {
+      "id": "e01", "thread": "offsite", "from": "Priya Nair <priya@harborview.test>", "to": ["team@harborview.test"],
+      "date": "2026-11-02T09:15:00+00:00", "subject": "Team offsite plan",
+      "body": "Hi all,\n\nThe spring team offsite is confirmed for Denver from May 4 to May 6. We are staying at the Copper Ridge Hotel downtown. Flights are booked for everyone; the group confirmation code is QX7P2L. The agenda covers roadmap planning on day one and a hackathon on day two.\n\nPriya"
+    },
+    {
+      "id": "e02", "thread": "offsite", "from": "Marcus Webb <marcus@harborview.test>", "to": ["priya@harborview.test"],
+      "date": "2026-11-02T11:40:00+00:00", "subject": "Re: Team offsite plan",
+      "body": "Thanks Priya. I'm the on-call engineer that weekend, so I can only arrive on May 5 in the afternoon. Can someone take notes during the roadmap session for me?\n\nMarcus"
+    },
+    {
+      "id": "e03", "thread": "budget", "from": "Dana Kim <dana@harborview.test>", "to": ["priya@harborview.test", "me@harborview.test"],
+      "date": "2026-11-04T16:05:00+00:00", "subject": "Q3 marketing budget decision",
+      "body": "Finance reviewed the Q3 marketing request. We requested $60,000 and the approved amount is $48,000. The reduction comes entirely out of paid ad spend; events and content are fully funded. Please update the campaign plan by Friday.\n\nDana"
+    },
+    {
+      "id": "e04", "thread": "hiring-jordan", "from": "Leo Martins <leo@harborview.test>", "to": ["me@harborview.test"],
+      "date": "2026-11-06T10:00:00+00:00", "subject": "Onsite interview: Jordan Lee, Senior Data Engineer",
+      "body": "Hi,\n\nJordan Lee's onsite interview for the Senior Data Engineer role is scheduled for December 9 at 10am. The interview panel is Marcus Webb (system design) and Priya Nair (product sense). Please submit written feedback within 24 hours.\n\nLeo"
+    },
+    {
+      "id": "e05", "thread": "tidewater-export", "from": "Sofia Martinez <sofia@tidewater-logistics.test>", "to": ["support@harborview.test"],
+      "date": "2026-11-09T14:22:00+00:00", "subject": "Dashboard CSV export keeps timing out",
+      "body": "Hello support,\n\nWhenever we export a dashboard to CSV with more than 50,000 rows, the export times out after about a minute and we get an empty file. This blocks our weekly operations report. Your team opened ticket SUP-2291 for this.\n\nSofia Martinez\nTidewater Logistics"
+    },
+    {
+      "id": "e06", "thread": "tidewater-export", "from": "Marcus Webb <marcus@harborview.test>", "to": ["sofia@tidewater-logistics.test", "support@harborview.test"],
+      "date": "2026-11-10T09:30:00+00:00", "subject": "Re: Dashboard CSV export keeps timing out",
+      "body": "Hi Sofia,\n\nWe found the cause: large exports were built in memory. We rewrote export to stream rows, and the fix ships in release 4.12 on December 3. Until then, splitting the export by date range avoids the timeout.\n\nMarcus"
+    },
+    {
+      "id": "e07", "thread": "it-security", "from": "IT Helpdesk <it@harborview.test>", "to": ["all@harborview.test"],
+      "date": "2026-11-11T08:00:00+00:00", "subject": "Action required: password rotation and VPN update",
+      "body": "All employees must rotate their SSO password by December 15. Please also update the VPN client to version 7.2; older versions will stop connecting after the deadline."
+    },
+    {
+      "id": "e08", "thread": "phishing", "from": "Security Team <security@harborview.test>", "to": ["all@harborview.test"],
+      "date": "2026-11-12T13:10:00+00:00", "subject": "Phishing warning: fake invoices",
+      "body": "We are seeing fake invoice emails sent from billing@harborview-payments.co. This is not our domain. Do not open the attachments or click the payment links; forward them to security@harborview.test."
+    },
+    {
+      "id": "e09", "thread": "tidewater-contract", "from": "Legal <legal@harborview.test>", "to": ["me@harborview.test", "dana@harborview.test"],
+      "date": "2026-11-13T17:45:00+00:00", "subject": "Tidewater renewal signed",
+      "body": "Good news: Tidewater Logistics signed the renewal. It is a two-year term at $210,000 per year, starting January 1, 2027. The signed copy is in the contracts folder."
+    },
+    {
+      "id": "e10", "thread": "review", "from": "Priya Nair <priya@harborview.test>", "to": ["me@harborview.test"],
+      "date": "2026-11-16T12:00:00+00:00", "subject": "Performance review timeline",
+      "body": "Hi! Reminder that your self-assessment for the year-end performance review is due December 12. Our one-on-one review meeting will follow the week after.\n\nPriya"
+    },
+    {
+      "id": "e11", "thread": "cloud-bill", "from": "Cloud Billing Alerts <billing-alerts@harborview.test>", "to": ["me@harborview.test"],
+      "date": "2026-11-17T07:30:00+00:00", "subject": "November cloud bill above forecast",
+      "body": "The November cloud bill is $3,420, which is 18% above forecast. Most of the overage is NAT gateway data processing from the ingestion workers. Consider adding VPC endpoints."
+    },
+    {
+      "id": "e12", "thread": "dentist", "from": "Smile Dental <appointments@smiledental.test>", "to": ["me@personal.test"],
+      "date": "2026-11-18T18:00:00+00:00", "subject": "Appointment reminder",
+      "body": "This is a reminder of your cleaning appointment with Dr. Okafor on December 10 at 8:30am. Please arrive ten minutes early."
+    },
+    {
+      "id": "e13", "thread": "team-lunch", "from": "Priya Nair <priya@harborview.test>", "to": ["team@harborview.test"],
+      "date": "2026-11-19T10:20:00+00:00", "subject": "Team lunch on Friday",
+      "body": "Team lunch is this Friday at 12:30pm at Lotus Garden. Send me any dietary restrictions by Wednesday so I can pre-order."
+    },
+    {
+      "id": "e14", "thread": "insights-launch", "from": "Priya Nair <priya@harborview.test>", "to": ["all@harborview.test"],
+      "date": "2026-11-20T15:00:00+00:00", "subject": "Insights v2 launch date moved",
+      "body": "The Insights v2 launch is moving from January 15 to February 2. The SSO integration with our identity provider needs more testing before enterprise customers can use it."
+    },
+    {
+      "id": "e15", "thread": "standup", "from": "Marcus Webb <marcus@harborview.test>", "to": ["team@harborview.test"],
+      "date": "2026-11-23T09:45:00+00:00", "subject": "Standup notes and action items",
+      "body": "Action items from today's standup:\n- Marcus: update the on-call runbook.\n- Dana: send the December invoice to Tidewater.\n- You: prepare the customer demo for next Tuesday."
+    },
+    {
+      "id": "e16", "thread": "dataconf", "from": "DataConf Program Committee <talks@dataconf.test>", "to": ["me@harborview.test"],
+      "date": "2026-11-24T19:00:00+00:00", "subject": "Your DataConf talk was accepted",
+      "body": "Congratulations! Your talk \"Scaling RAG for Email\" was accepted. You have a 30-minute slot on March 18 in Austin. Please send your slides by March 1."
+    },
+    {
+      "id": "e17", "thread": "newsletter", "from": "Weekly Tech Digest <digest@newsletter.test>", "to": ["me@harborview.test"],
+      "date": "2026-11-25T06:00:00+00:00", "subject": "This week in databases",
+      "body": "Top stories this week: new vector index benchmarks, a deep dive on query planning, and five tips for faster migrations."
+    },
+    {
+      "id": "e18", "thread": "hiring-jordan", "from": "Leo Martins <leo@harborview.test>", "to": ["me@harborview.test"],
+      "date": "2026-11-26T11:00:00+00:00", "subject": "Re: Onsite interview: Jordan Lee, Senior Data Engineer",
+      "body": "Update: Jordan asked to reschedule. The onsite interview is now December 11 at 2pm. The panel stays the same.\n\nLeo"
+    }
+  ],
+  "questions": [
+    {"id": "q01", "question": "Where and when is the team offsite?", "expected_emails": ["e01"], "keywords": [["Denver"], ["May 4"]]},
+    {"id": "q02", "question": "When can Marcus arrive at the offsite?", "expected_emails": ["e02"], "keywords": [["May 5"]]},
+    {"id": "q03", "question": "How much was approved for the Q3 marketing budget?", "expected_emails": ["e03"], "keywords": [["48,000", "48000", "48k"]]},
+    {"id": "q04", "question": "How much did we originally request for Q3 marketing?", "expected_emails": ["e03"], "keywords": [["60,000", "60000", "60k"]]},
+    {"id": "q05", "question": "When is Jordan Lee's onsite interview now?", "expected_emails": ["e18"], "keywords": [["December 11", "Dec 11", "Dec. 11"], ["2pm", "2 pm", "2:00"]]},
+    {"id": "q06", "question": "Who is on Jordan Lee's interview panel?", "expected_emails": ["e04", "e18"], "keywords": [["Marcus"], ["Priya"]]},
+    {"id": "q07", "question": "What problem did Tidewater report?", "expected_emails": ["e05"], "keywords": [["export"], ["time out", "timeout", "times out", "timing out"]]},
+    {"id": "q08", "question": "What is the support ticket number for the CSV export problem?", "expected_emails": ["e05"], "keywords": [["SUP-2291"]]},
+    {"id": "q09", "question": "When will the CSV export fix ship?", "expected_emails": ["e06"], "keywords": [["4.12"], ["December 3", "Dec 3", "Dec. 3"]]},
+    {"id": "q10", "question": "By when do I have to rotate my password?", "expected_emails": ["e07"], "keywords": [["December 15", "Dec 15", "Dec. 15"]]},
+    {"id": "q11", "question": "Which VPN client version should I install?", "expected_emails": ["e07"], "keywords": [["7.2"]]},
+    {"id": "q12", "question": "Which sender address is the phishing warning about?", "expected_emails": ["e08"], "keywords": [["billing@harborview-payments.co"]]},
+    {"id": "q13", "question": "What is the annual value of the Tidewater contract?", "expected_emails": ["e09"], "keywords": [["210,000", "210000", "210k"]]},
+    {"id": "q14", "question": "How long is the Tidewater renewal term?", "expected_emails": ["e09"], "keywords": [["two-year", "two year", "2-year", "2 year", "two years", "2 years"]]},
+    {"id": "q15", "question": "When is my self-assessment due?", "expected_emails": ["e10"], "keywords": [["December 12", "Dec 12", "Dec. 12"]]},
+    {"id": "q16", "question": "Why was the November cloud bill over forecast?", "expected_emails": ["e11"], "keywords": [["NAT"]]},
+    {"id": "q17", "question": "When is my dentist appointment?", "expected_emails": ["e12"], "keywords": [["December 10", "Dec 10", "Dec. 10"], ["8:30"]]},
+    {"id": "q18", "question": "Where is the team lunch?", "expected_emails": ["e13"], "keywords": [["Lotus Garden"]]},
+    {"id": "q19", "question": "Why was the Insights v2 launch delayed, and to when?", "expected_emails": ["e14"], "keywords": [["SSO"], ["February 2", "Feb 2", "Feb. 2"]]},
+    {"id": "q20", "question": "Who is supposed to send the invoice to Tidewater?", "expected_emails": ["e15"], "keywords": [["Dana"]]},
+    {"id": "q21", "question": "When and where is my DataConf talk?", "expected_emails": ["e16"], "keywords": [["March 18", "Mar 18", "Mar. 18"], ["Austin"]]},
+    {"id": "q22", "question": "How many rows cause the CSV export to time out?", "expected_emails": ["e05"], "keywords": [["50,000", "50000", "50k"]]},
+    {"id": "q23", "question": "What is the Wi-Fi password at the offsite hotel?", "expected_emails": [], "keywords": []},
+    {"id": "q24", "question": "What did the CEO say about layoffs in 2027?", "expected_emails": [], "keywords": []}
+  ]
+}
