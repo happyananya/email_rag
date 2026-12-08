@@ -16,11 +16,18 @@ export function RichText({ children }: RichTextProps) {
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={{
-          a: ({ children: linkText, ...props }) => (
-            <a {...props} target="_blank" rel="noreferrer noopener">
-              {linkText as ReactNode}
-            </a>
-          ),
+          a: ({ children: linkText, href, ...props }) => {
+            const internal = href?.startsWith("/");
+            return (
+              <a
+                {...props}
+                href={href}
+                {...(internal ? {} : { target: "_blank", rel: "noreferrer noopener" })}
+              >
+                {linkText as ReactNode}
+              </a>
+            );
+          },
         }}
       >
         {markdown}

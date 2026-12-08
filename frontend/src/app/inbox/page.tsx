@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EmailBody } from "@/components/EmailBody";
 import { RichText } from "@/components/RichText";
 import { api, type Account, type Email, type ThreadSummary } from "@/lib/api";
 
 export default function InboxPage() {
+  const initialTarget = useRef<{ accountId: string; threadId: string; emailId: string } | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [accountId, setAccountId] = useState("");
   const [threads, setThreads] = useState<ThreadSummary[]>([]);
@@ -21,19 +22,34 @@ export default function InboxPage() {
   const [accountsLoading, setAccountsLoading] = useState(true);
   const [threadsLoading, setThreadsLoading] = useState(false);
   const [threadLoading, setThreadLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshStatus, setRefreshStatus] = useState("");
   const [hasMoreThreads, setHasMoreThreads] = useState(false);
+  const [referencedEmailId, setReferencedEmailId] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    initialTarget.current = {
+      accountId: params.get("account") ?? "",
+      threadId: params.get("thread") ?? "",
+      emailId: params.get("email") ?? "",
+    };
     api.accounts().then((a) => {
       setAccounts(a);
-      if (a[0]) setAccountId(a[0].id);
+      const requestedAccount = a.find((account) => account.id === initialTarget.current?.accountId);
+      if (requestedAccount) setAccountId(requestedAccount.id);
+      else if (a[0]) setAccountId(a[0].id);
     }).catch((e) => setError(e.message)).finally(() => setAccountsLoading(false));
   }, []);
 
   useEffect(() => {
     if (!accountId) return;
-    setThreadId("");
+    const target = initialTarget.current?.accountId === accountId ? initialTarget.current : null;
+    setThreadId(target?.threadId ?? "");
+    setReferencedEmailId(target?.emailId ?? "");
+    initialTarget.current = null;
     setThreads([]);
+    setRefreshStatus("");
     setThreadsLoading(true);
     setError("");
     api.threads(accountId).then((rows) => {
@@ -41,6 +57,19 @@ export default function InboxPage() {
       setHasMoreThreads(rows.length === 50);
     }).catch((e) => setError(e.message)).finally(() => setThreadsLoading(false));
   }, [accountId]);
+
+  useEffect(() => {
+    if (!referencedEmailId || threadLoading || emails.length === 0) return;
+    document.getElementById(`email-${referencedEmailId}`)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }, [emails, referencedEmailId, threadLoading]);
+
+  function selectThread(selectedThreadId: string) {
+    setReferencedEmailId("");
+    setThreadId(selectedThreadId);
+  }
 
   useEffect(() => {
     if (!threadId) return;
@@ -85,6 +114,28 @@ export default function InboxPage() {
     }
   }
 
+  async function refreshInbox() {
+    setRefreshing(true);
+    setRefreshStatus("");
+    setError("");
+    try {
+      const rows = await api.threads(accountId);
+      setThreads(rows);
+      setHasMoreThreads(rows.length === 50);
+
+      if (threadId) {
+        const currentThread = await api.thread(accountId, threadId);
+        setEmails(currentThread.emails);
+        setSummary(currentThread.summary?.content ?? "");
+      }
+      setRefreshStatus("Inbox is up to date");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   if (accountsLoading) {
     return <p className="muted" role="status">Loading your inbox…</p>;
   }
@@ -102,13 +153,22 @@ export default function InboxPage() {
             <option key={a.id} value={a.id}>{a.email_address}</option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={refreshInbox}
+          disabled={refreshing || threadsLoading || threadLoading}
+          aria-label="Refresh inbox"
+        >
+          {refreshing ? "Refreshing…" : "↻ Refresh inbox"}
+        </button>
+        {refreshStatus && <span className="muted" role="status">{refreshStatus}</span>}
       </div>
       {error && <p className="error">{error}</p>}
       <div className="split">
         <ul className="list">
           {threads.map((t) => (
             <li key={t.thread_id} className={t.thread_id === threadId ? "active" : ""}
-                onClick={() => setThreadId(t.thread_id)}>
+                onClick={() => selectThread(t.thread_id)}>
               <div><strong>{t.subject || "(no subject)"}</strong></div>
               <div className="muted">{t.sender}</div>
               <div className="muted">{t.snippet}</div>
@@ -173,7 +233,11 @@ export default function InboxPage() {
               </div>
             )}
             {emails.map((m) => (
-              <article key={m.id} className="email">
+              <article
+                key={m.id}
+                id={`email-${m.id}`}
+                className={`email${m.id === referencedEmailId ? " referenced-email" : ""}`}
+              >
                 <div><strong>{m.sender}</strong> <span className="muted">{m.sent_at && new Date(m.sent_at).toLocaleString()}</span></div>
                 <div className="muted">{m.subject}</div>
                 <EmailBody html={m.html_body} text={m.body} title={m.subject || "Email message"} />

@@ -95,7 +95,8 @@ class DataStack(Stack):
             secret_name="email-rag/google-oauth-client",
             description='Google OAuth client: {"client_id": "...", "client_secret": "..."}',
         )
-        # Shared token appended to the Pub/Sub push endpoint URL (?token=...).
+        # Legacy shared-token secret retained to avoid deleting a deployed secret during the
+        # OIDC migration. New deployments authenticate Pub/Sub with Google-signed OIDC tokens.
         self.webhook_secret = sm.Secret(
             self, "GmailWebhookToken",
             secret_name="email-rag/gmail-webhook",

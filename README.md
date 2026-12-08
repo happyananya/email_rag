@@ -75,7 +75,7 @@ DLQ inspection/redrive, and the optional GitHub Actions OIDC deployment job.
 
 Useful context flags (`infra/cdk.json` or `-c key=value`): `alarmEmail`, `budgetUsd`,
 `domainName` + `hostedZoneName` (custom domain; deploy in us-east-1), `gmailPubsubTopic`,
-`llmModelId`.
+`gmailPubsubAudience`, `gmailPubsubServiceAccount`, `llmModelId`.
 
 After the first deploy:
 
@@ -88,10 +88,10 @@ After the first deploy:
    While the app is unverified, add team members as **test users** on the OAuth consent screen.
 2. **Frontend config** – put `ApiUrl`, `UserPoolId`, `UserPoolClientId` into `frontend/.env.local`
    and run `make deploy` again so the SPA is rebuilt with them.
-3. **Gmail push (optional, scheduled sync works without it)** – create a Pub/Sub topic, grant
-   `gmail-api-push@system.gserviceaccount.com` the Publisher role, create a push subscription to
-   the `GmailWebhookPath` output with the token from secret `email-rag/gmail-webhook`, then redeploy
-   with `-c gmailPubsubTopic=projects/<project>/topics/<topic>`.
+3. **Gmail push (recommended; the 15-minute scheduled sync remains the fallback)** – follow
+   [docs/google-pubsub-setup.md](docs/google-pubsub-setup.md). The push subscription uses a
+   Google-signed OIDC token; the API verifies its signature, audience, expiry, and service-account
+   identity before accepting a notification.
 
 ## Conventions
 

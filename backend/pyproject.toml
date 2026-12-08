@@ -7,6 +7,7 @@ dependencies = [
     "anthropic>=2.12",         # Claude Messages API via the Bedrock Runtime endpoint
     "boto3>=1.35",
     "cryptography>=43",        # per-tenant AES-GCM envelope encryption
+    "google-auth[requests]>=2.35",  # verify Google Pub/Sub OIDC push tokens
     "httpx>=0.27",
     "psycopg[binary]>=3.2",
     "pgvector>=0.3",

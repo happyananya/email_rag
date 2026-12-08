@@ -1,8 +1,26 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { RichText } from "@/components/RichText";
 import { api, type Account, type Source } from "@/lib/api";
+
+function sourceHref(source: Source) {
+  const params = new URLSearchParams({
+    account: source.account_id,
+    thread: source.thread_id,
+    email: source.email_id,
+  });
+  return `/inbox/?${params.toString()}`;
+}
+
+function linkCitations(answer: string, sources: Source[]) {
+  const cited = new Map(sources.filter((source) => source.cited).map((source) => [source.index, source]));
+  return answer.replace(/\[(\d+)\]/g, (citation, value: string) => {
+    const source = cited.get(Number(value));
+    return source ? `[${citation}](${sourceHref(source)})` : citation;
+  });
+}
 
 export default function AskPage() {
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -49,7 +67,7 @@ export default function AskPage() {
       {error && <p className="error">{error}</p>}
       {answer && (
         <div className="panel" style={{ marginTop: 16 }}>
-          <RichText>{answer}</RichText>
+          <RichText>{linkCitations(answer, sources)}</RichText>
         </div>
       )}
       {sources.length > 0 && (
@@ -58,8 +76,13 @@ export default function AskPage() {
           <ul className="list">
             {sources.filter((s) => s.cited).map((s) => (
               <li key={s.index}>
-                <strong>[{s.index}] {s.subject || "(no subject)"}</strong>
-                <div className="muted">{s.sender} · {s.sent_at && new Date(s.sent_at).toLocaleDateString()}</div>
+                <Link className="source-link" href={sourceHref(s)}>
+                  <strong>[{s.index}] {s.subject || "(no subject)"}</strong>
+                  <span className="muted">
+                    {s.sender} · {s.sent_at && new Date(s.sent_at).toLocaleDateString()}
+                  </span>
+                  <span className="source-open">Open email →</span>
+                </Link>
               </li>
             ))}
           </ul>

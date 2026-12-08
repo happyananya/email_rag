@@ -1,6 +1,10 @@
+import base64
+import json
+import time
 from types import SimpleNamespace
 
 import httpx
+from google.auth.exceptions import GoogleAuthError
 
 from email_rag.handlers import sync
 
@@ -50,3 +54,119 @@ def test_expired_history_starts_fresh_backfill(monkeypatch):
     assert updates == [(('account-1',), {"status": "backfilling"})]
     assert states.calls[0]["stateMachineArn"] == "arn:aws:states:test"
     assert '"account_id": "account-1"' in states.calls[0]["input"]
+
+
+def _webhook_event(payload=None, authorization="Bearer signed-token"):
+    data = payload or {"emailAddress": "person@example.com", "historyId": "123"}
+    encoded = base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
+    return {
+        "httpMethod": "POST",
+        "headers": {"Authorization": authorization},
+        "body": json.dumps({"message": {"data": encoded, "messageId": "message-1"}}),
+    }
+
+
+def _oidc_settings():
+    return SimpleNamespace(
+        gmail_pubsub_audience="https://api.example/webhooks/gmail",
+        gmail_pubsub_service_account="email-rag-push@example.iam.gserviceaccount.com",
+    )
+
+
+def test_authenticated_webhook_syncs_matching_account(monkeypatch):
+    monkeypatch.setattr(sync, "settings", _oidc_settings)
+    monkeypatch.setattr(
+        sync,
+        "_verify_google_token",
+        lambda token, audience: {
+            "email": "email-rag-push@example.iam.gserviceaccount.com",
+            "email_verified": True,
+            "exp": int(time.time()) + 3600,
+        },
+    )
+    monkeypatch.setattr(
+        sync.repo,
+        "get_accounts_by_email",
+        lambda email: [{"id": "account-1"}] if email == "person@example.com" else [],
+    )
+    synced = []
+    monkeypatch.setattr(sync, "sync_account", lambda account: synced.append(account) or 0)
+
+    response = sync._handle_webhook(_webhook_event())
+
+    assert response["statusCode"] == 204
+    assert synced == [{"id": "account-1"}]
+
+
+def test_webhook_rejects_missing_bearer_token(monkeypatch):
+    monkeypatch.setattr(sync, "settings", _oidc_settings)
+
+    response = sync._handle_webhook(_webhook_event(authorization=""))
+
+    assert response["statusCode"] == 401
+
+
+def test_webhook_rejects_invalid_google_signature(monkeypatch):
+    monkeypatch.setattr(sync, "settings", _oidc_settings)
+
+    def reject_token(_token, _audience):
+        raise GoogleAuthError("invalid signature")
+
+    monkeypatch.setattr(sync, "_verify_google_token", reject_token)
+
+    response = sync._handle_webhook(_webhook_event())
+
+    assert response["statusCode"] == 401
+
+
+def test_webhook_rejects_wrong_service_account(monkeypatch):
+    monkeypatch.setattr(sync, "settings", _oidc_settings)
+    monkeypatch.setattr(
+        sync,
+        "_verify_google_token",
+        lambda token, audience: {
+            "email": "attacker@example.iam.gserviceaccount.com",
+            "email_verified": True,
+            "exp": int(time.time()) + 3600,
+        },
+    )
+
+    response = sync._handle_webhook(_webhook_event())
+
+    assert response["statusCode"] == 401
+
+
+def test_webhook_rejects_expired_token(monkeypatch):
+    monkeypatch.setattr(sync, "settings", _oidc_settings)
+    monkeypatch.setattr(
+        sync,
+        "_verify_google_token",
+        lambda token, audience: {
+            "email": "email-rag-push@example.iam.gserviceaccount.com",
+            "email_verified": True,
+            "exp": int(time.time()) - 1,
+        },
+    )
+
+    response = sync._handle_webhook(_webhook_event())
+
+    assert response["statusCode"] == 401
+
+
+def test_webhook_rejects_malformed_notification(monkeypatch):
+    monkeypatch.setattr(sync, "settings", _oidc_settings)
+    monkeypatch.setattr(
+        sync,
+        "_verify_google_token",
+        lambda token, audience: {
+            "email": "email-rag-push@example.iam.gserviceaccount.com",
+            "email_verified": True,
+            "exp": int(time.time()) + 3600,
+        },
+    )
+    event = _webhook_event()
+    event["body"] = json.dumps({"message": {}})
+
+    response = sync._handle_webhook(event)
+
+    assert response["statusCode"] == 400

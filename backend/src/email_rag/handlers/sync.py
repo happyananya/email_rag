@@ -7,20 +7,62 @@ New message ids are put on the SQS ingestion queue for the Worker Lambda.
 """
 
 import base64
-import hmac
+import binascii
 import json
+import time
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 
 import boto3
 import httpx
 from aws_lambda_powertools import Logger
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 
 from email_rag import repo
 from email_rag.config import settings
-from email_rag.services import queue, secrets
+from email_rag.services import queue
 from email_rag.services.gmail import GmailClient
 
 logger = Logger()
+
+
+@lru_cache(maxsize=16)
+def _verify_google_token(token: str, audience: str) -> dict:
+    """Verify a Google-signed OIDC token; cached tokens are still expiry-checked per request."""
+    return id_token.verify_oauth2_token(token, google_requests.Request(), audience=audience)
+
+
+def _authenticate_pubsub(event: dict) -> bool:
+    config = settings()
+    if not config.gmail_pubsub_audience or not config.gmail_pubsub_service_account:
+        logger.error("Pub/Sub OIDC authentication is not configured")
+        return False
+
+    headers = {str(k).lower(): v for k, v in (event.get("headers") or {}).items()}
+    authorization = headers.get("authorization", "")
+    if not authorization.startswith("Bearer "):
+        return False
+
+    try:
+        claims = _verify_google_token(
+            authorization.removeprefix("Bearer ").strip(), config.gmail_pubsub_audience
+        )
+    except (GoogleAuthError, ValueError):
+        logger.warning("Pub/Sub supplied an invalid OIDC token")
+        return False
+
+    return (
+        claims.get("email", "").lower() == config.gmail_pubsub_service_account.lower()
+        and claims.get("email_verified") is True
+        and int(claims.get("exp", 0)) > int(time.time())
+    )
+
+
+def _decode_push_data(value: str) -> dict:
+    padded = value + "=" * (-len(value) % 4)
+    return json.loads(base64.urlsafe_b64decode(padded))
 
 
 def sync_account(account: dict, renew_watch: bool = False) -> int:
@@ -53,16 +95,20 @@ def sync_account(account: dict, renew_watch: bool = False) -> int:
 
 
 def _handle_webhook(event: dict) -> dict:
-    token = (event.get("queryStringParameters") or {}).get("token", "")
-    expected = secrets.get_cached_json(settings().webhook_secret_arn)["token"]
-    if not hmac.compare_digest(token, expected):
-        return {"statusCode": 403, "body": "forbidden"}
+    if not _authenticate_pubsub(event):
+        return {"statusCode": 401, "body": "unauthorized"}
 
-    push = json.loads(event.get("body") or "{}")
-    data = json.loads(base64.b64decode(push["message"]["data"]))
-    for account in repo.get_accounts_by_email(data["emailAddress"]):
+    try:
+        push = json.loads(event.get("body") or "{}")
+        data = _decode_push_data(push["message"]["data"])
+        email_address = data["emailAddress"]
+    except (binascii.Error, KeyError, TypeError, ValueError):
+        logger.warning("Pub/Sub supplied a malformed Gmail notification")
+        return {"statusCode": 400, "body": "invalid notification"}
+
+    for account in repo.get_accounts_by_email(email_address):
         sync_account(account)
-    # Always 2xx so Pub/Sub doesn't retry forever; the scheduled sync is the safety net.
+    # A 2xx acknowledges the push; EventBridge remains the fallback for delayed/dropped pushes.
     return {"statusCode": 204, "body": ""}
 
 

@@ -41,6 +41,10 @@ main { padding: 20px; max-width: 1200px; margin: 0 auto; }
 .list li:last-child { border-bottom: none; }
 .list li.active { background: var(--panel); }
 .list li.list-action { cursor: default; text-align: center; }
+.source-link { display: grid; gap: 3px; color: var(--fg); }
+.source-link:hover strong, .source-link:focus-visible strong { color: var(--accent); }
+.source-link .muted { display: block; }
+.source-open { color: var(--accent); font-size: 0.85rem; font-weight: 600; margin-top: 3px; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
 .panel-title { margin: 0 0 12px; font-size: 1.2rem; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -62,6 +66,14 @@ button.remove-button:hover { border-color: #d14343; }
 .rich-text table { width: 100%; border-collapse: collapse; }
 .rich-text th, .rich-text td { padding: 6px 8px; border: 1px solid var(--border); text-align: left; }
 .email { border-bottom: 1px solid var(--border); padding: 12px 0; }
+.email.referenced-email {
+  margin: 4px -10px 14px;
+  padding: 12px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  scroll-margin-top: 20px;
+}
 .email-body-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .email-frame {
   display: block;

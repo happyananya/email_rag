@@ -26,7 +26,8 @@ class Settings:
     google_client_secret_arn: str
     oauth_redirect_uri: str
     gmail_pubsub_topic: str
-    webhook_secret_arn: str
+    gmail_pubsub_audience: str
+    gmail_pubsub_service_account: str
     frontend_url: str
     # RAG
     rag_top_k: int
@@ -52,7 +53,8 @@ def settings() -> Settings:
         google_client_secret_arn=env("GOOGLE_CLIENT_SECRET_ARN", ""),
         oauth_redirect_uri=env("OAUTH_REDIRECT_URI", "http://localhost:3000/auth/callback"),
         gmail_pubsub_topic=env("GMAIL_PUBSUB_TOPIC", ""),
-        webhook_secret_arn=env("WEBHOOK_SECRET_ARN", ""),
+        gmail_pubsub_audience=env("GMAIL_PUBSUB_AUDIENCE", ""),
+        gmail_pubsub_service_account=env("GMAIL_PUBSUB_SERVICE_ACCOUNT", ""),
         frontend_url=env("FRONTEND_URL", "http://localhost:3000"),
         rag_top_k=int(env("RAG_TOP_K", "8")),
     )

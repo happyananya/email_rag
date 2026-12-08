@@ -215,10 +215,7 @@ or `email-rag/` (secrets), which keeps these scoped to our project.
       "Effect": "Allow",
       "Action": ["secretsmanager:GetSecretValue", "secretsmanager:PutSecretValue",
                  "secretsmanager:DescribeSecret"],
-      "Resource": [
-        "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:email-rag/google-oauth-client*",
-        "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:email-rag/gmail-webhook*"
-      ]
+      "Resource": "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:email-rag/google-oauth-client*"
     },
     {
       "Sid": "CognitoUserAdmin",
@@ -282,7 +279,7 @@ Every AWS service in the architecture, who sets it up, and where it lives in cod
 | 18 | ACM (TLS certificate) | D | `infra/stacks/frontend.py` | DNS validation |
 | 19 | S3 (web bucket) + CloudFront | D | `infra/stacks/frontend.py` | OAC, caching, error pages, security headers |
 | 20 | Cognito user pool | D | `infra/stacks/auth.py` | Password policy, email verification, MFA option |
-| 21 | Secrets Manager | D | `infra/stacks/data.py` | Google OAuth client, webhook token, rotation |
+| 21 | Secrets Manager | D | `infra/stacks/data.py` | Google OAuth client, per-account tokens, rotation |
 | 22 | KMS | D | `infra/stacks/data.py` | Key policy, per-tenant encryption design |
 
 Outside AWS: **Google Cloud** (Gmail API, OAuth consent screen, Pub/Sub push) is split: D owns the
@@ -310,8 +307,8 @@ OAuth client and consent screen, and B owns the Pub/Sub topic and push subscript
 - [ ] B3. Review `db.t4g.micro` CPU/storage metrics and resize only if the test workload requires it.
 - [x] B4. Verify the backfill state machine and its terminal `Catch` on a test Gmail account.
 - [ ] B5. Verify that an expired Gmail History API cursor automatically starts a fresh backfill.
-- [ ] B6. Gmail push: Google Cloud Pub/Sub topic, grant `gmail-api-push@system.gserviceaccount.com`
-      Publisher, push subscription to the `GmailWebhookPath` output, deploy with `-c gmailPubsubTopic=...`.
+- [x] B6. Gmail push: complete [the Pub/Sub setup](google-pubsub-setup.md), including the Gmail
+      publisher grant, authenticated push subscription, CDK context, deployment, and live test.
 - [x] B7. DLQ runbook: how to inspect and redrive failed messages.
 - [x] B8. S3 lifecycle rule for the email bucket (Intelligent-Tiering after 30 days).
 - [x] B9. Integration tests for `services/ingest.py` with a sample `.eml` corpus.
@@ -338,7 +335,8 @@ OAuth client and consent screen, and B owns the Pub/Sub topic and push subscript
 - [ ] D6. Optional custom domain: Route 53 hosted zone + `-c domainName=... -c hostedZoneName=...`.
 - [x] D7. **Per-tenant encryption** (promised in the proposal): design and implement either a KMS key per user or envelope encryption with a per-tenant data key + encryption context.
 - [x] D8. Postgres **row-level security** policies (with B) as a second safeguard on top of the `user_id` filters.
-- [ ] D9. Replace the webhook `?token=` check with verification of Pub/Sub's signed OIDC token (with B).
+- [x] D9. Replace the webhook `?token=` check with verification of Pub/Sub's signed OIDC token
+      (signature, audience, expiry, verified email, and service-account identity).
 - [x] D10. UI polish: loading states, inline errors/status, empty states, mobile layout.
 
 ---

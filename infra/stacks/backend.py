@@ -102,10 +102,16 @@ class BackendStack(Stack):
             "DATA_KEY_ID": data.key.key_arn,
             "INGEST_QUEUE_URL": queue.queue_url,
             "GOOGLE_CLIENT_SECRET_ARN": data.google_client_secret.secret_arn,
+            # Legacy cross-stack reference retained to avoid destructive export removal. Runtime
+            # webhook authentication uses Google OIDC and does not read this secret.
             "WEBHOOK_SECRET_ARN": data.webhook_secret.secret_arn,
             "FRONTEND_URL": frontend_url,
             "OAUTH_REDIRECT_URI": f"{frontend_url}/auth/callback",
             "GMAIL_PUBSUB_TOPIC": self.node.try_get_context("gmailPubsubTopic") or "",
+            "GMAIL_PUBSUB_AUDIENCE": self.node.try_get_context("gmailPubsubAudience") or "",
+            "GMAIL_PUBSUB_SERVICE_ACCOUNT": (
+                self.node.try_get_context("gmailPubsubServiceAccount") or ""
+            ),
             "LLM_MODEL_ID": self.node.try_get_context("llmModelId")
             or "us.anthropic.claude-haiku-4-5-20251001-v1:0",
             "EMBEDDING_MODEL_ID": "amazon.titan-embed-text-v2:0",
@@ -184,6 +190,7 @@ class BackendStack(Stack):
         api_fn.add_to_role_policy(llm_policy)
         for f in (sync_fn, backfill_fn):
             queue.grant_send_messages(f)
+        # Retain the deployed cross-stack dependency while the legacy secret remains provisioned.
         data.webhook_secret.grant_read(sync_fn)
 
         worker_fn.add_event_source(event_sources.SqsEventSource(
@@ -282,7 +289,7 @@ class BackendStack(Stack):
             "ANY", apigw.LambdaIntegration(api_fn),
             authorizer=authorizer, authorization_type=apigw.AuthorizationType.COGNITO,
         )
-        # Gmail push (Pub/Sub) webhook: unauthenticated at the gateway, verified by shared token.
+        # Gmail push webhook: API Gateway is public, but SyncFn verifies Google's signed OIDC JWT.
         api.root.add_resource("webhooks").add_resource("gmail").add_method(
             "POST", apigw.LambdaIntegration(sync_fn), authorization_type=apigw.AuthorizationType.NONE,
         )
@@ -398,7 +405,8 @@ class BackendStack(Stack):
             )
 
         CfnOutput(self, "ApiUrl", value=api.url)
-        CfnOutput(self, "GmailWebhookPath", value=f"{api.url}webhooks/gmail?token=<email-rag/gmail-webhook token>")
+        CfnOutput(self, "GmailWebhookPath", value=f"{api.url}webhooks/gmail")
+        CfnOutput(self, "GmailWebhookAudience", value=f"{api.url}webhooks/gmail")
         CfnOutput(self, "IngestQueueUrl", value=queue.queue_url)
         CfnOutput(self, "IngestDlqUrl", value=dlq.queue_url)
         CfnOutput(self, "IngestDlqArn", value=dlq.queue_arn)
