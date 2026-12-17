@@ -23,8 +23,9 @@ For a quick review of the application:
 
 1. Sign up or sign in.
 2. Open **Accounts** and connect a Gmail account.
-3. Allow the initial mailbox backfill to complete.
-4. Open **Inbox** to read messages, summarize a thread, draft a reply, or extract action items.
+3. Open **Inbox** to see the newest messages. Older messages continue indexing in the background,
+   up to the 2,000-message initial backfill limit. Use **Refresh inbox** to check for new mail.
+4. Read messages, summarize a thread, draft a reply, or extract action items.
 5. Open **Ask** to query the indexed inbox. Citations and source entries open the referenced email.
 
 ## Motivation
@@ -106,9 +107,10 @@ flowchart LR
 The frontend is a statically exported Next.js application served through CloudFront. Cognito issues
 the user token that API Gateway validates before invoking the application API. Connecting Gmail
 starts a Step Functions workflow that pages through the mailbox and places message IDs on SQS.
-New mail uses a separate queue so a large backfill does not delay it. Workers retrieve, parse,
-chunk, embed, and store each message independently. The inbox Refresh button requests an
-incremental Gmail sync and polls for newly indexed mail.
+New mail and the first ten messages of a new backfill use a separate queue so they are processed
+promptly while older messages are indexed. Workers retrieve, parse, chunk, embed, and store each
+message independently. The inbox Refresh button requests an incremental Gmail sync and polls for
+newly indexed mail.
 
 New mail normally arrives through Gmail push notifications. Google Pub/Sub sends an authenticated
 request to the public webhook, where the Sync Lambda verifies Google's signed OIDC token before
@@ -287,6 +289,7 @@ publisher permission described in the setup guide below.
 | Source-cited inbox Q&A using semantic search | Implemented |
 | Multiple connected Gmail accounts | Implemented |
 | Tenant isolation, encryption, monitoring, and cost controls | Implemented |
+| Gmail deletion and label changes | Not synchronized; the incremental sync indexes newly added messages |
 | Outlook, Yahoo, and calendar integrations | Stretch goal; not implemented |
 | Provider-side reply sending and follow-up reminders | Stretch goal; not implemented |
 | Digests, priority classification, and automated PII redaction | Stretch goal; not implemented |

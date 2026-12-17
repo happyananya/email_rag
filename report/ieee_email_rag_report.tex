@@ -32,7 +32,7 @@ New York, NY, USA}
 \maketitle
 
 \begin{abstract}
-Decisions, deadlines and context in an inbox are hard to recover with keyword search alone. We present a deployed, multi-tenant email assistant that connects to Gmail with read-only access, ingests mail asynchronously, and offers thread and single-email summaries, editable reply drafts, tracked action items, and answers to natural-language questions with citations that link back to the source messages. It runs on a static Next.js frontend, Amazon Cognito, API Gateway, Python Lambda functions, Step Functions, SQS, Amazon Bedrock (Titan Text Embeddings V2 and Claude Haiku 4.5), RDS PostgreSQL with pgvector, and encrypted S3. Gmail push notifications arrive through Google Cloud Pub/Sub, and a scheduled sync repairs missed events. Tenant-scoped queries, PostgreSQL row-level security and per-tenant envelope encryption isolate mailbox data. All 49 unit and 20 integration tests pass. On an 18-email, 24-question synthetic benchmark, the system retrieved the expected evidence and answered every question correctly, with 97.7\% citation precision. On the deployed application, p90 latency was 2.60~s for summaries and 1.55~s for drafts, against targets of 10~s and 15~s.
+Decisions, deadlines and context in an inbox are hard to recover with keyword search alone. We present a deployed, multi-tenant email assistant that connects to Gmail with read-only access, ingests mail asynchronously, and offers thread and single-email summaries, editable reply drafts, tracked action items, and answers to natural-language questions with citations that link back to the source messages. It runs on a static Next.js frontend, Amazon Cognito, API Gateway, Python Lambda functions, Step Functions, SQS, Amazon Bedrock (Titan Text Embeddings V2 and Claude Haiku 4.5), RDS PostgreSQL with pgvector, and encrypted S3. Gmail push notifications arrive through Google Cloud Pub/Sub, and a scheduled sync repairs missed events. Tenant-scoped queries, PostgreSQL row-level security and per-tenant envelope encryption isolate mailbox data. All 53 unit and 21 integration tests pass. On an 18-email, 24-question synthetic benchmark, the system retrieved the expected evidence and answered every question correctly, with 97.7\% citation precision. On the deployed application, p90 latency was 2.60~s for summaries and 1.55~s for drafts, against targets of 10~s and 15~s.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -229,8 +229,8 @@ All checks in Table~\ref{tab:results} ran on a clean export of the final commit.
 \toprule
 Check & Outcome \\
 \midrule
-Backend unit tests & 49 passed \\
-Integration tests (PostgreSQL) & 20 passed; also run in CI \\
+Backend unit tests & 53 passed \\
+Integration tests (PostgreSQL) & 21 passed; also run in CI \\
 Ruff lint & No issues \\
 Frontend type check and build & Passed; 8 static pages \\
 CDK synthesis & All four stacks \\
