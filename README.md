@@ -83,26 +83,32 @@ flowchart LR
     API --> DB[(RDS PostgreSQL + pgvector)]
     API --> EMAILS[(Encrypted email storage in S3)]
     API --> SF[Step Functions backfill]
+    API -->|Refresh inbox| GMAIL
+    API -->|New message IDs| LIVE[Live SQS queue]
 
     GMAIL[Gmail API] --> PUBSUB[Google Pub/Sub]
     PUBSUB --> APIGW
     EB[EventBridge schedule] --> SYNC[Sync Lambda]
     APIGW --> SYNC
     SYNC --> GMAIL
-    SYNC --> Q[SQS ingestion queue]
-    SF --> Q
-    Q --> WORKER[Worker Lambda]
+    SYNC --> LIVE
+    SF --> BULK[Backfill SQS queue]
+    LIVE --> WORKER[Worker Lambda]
+    BULK --> WORKER
     WORKER --> GMAIL
     WORKER --> BEDROCK
     WORKER --> EMAILS
     WORKER --> DB
-    Q --> DLQ[Dead-letter queue]
+    LIVE --> DLQ[Dead-letter queue]
+    BULK --> DLQ
 ```
 
 The frontend is a statically exported Next.js application served through CloudFront. Cognito issues
 the user token that API Gateway validates before invoking the application API. Connecting Gmail
 starts a Step Functions workflow that pages through the mailbox and places message IDs on SQS.
-Workers retrieve, parse, chunk, embed, and store each message independently.
+New mail uses a separate queue so a large backfill does not delay it. Workers retrieve, parse,
+chunk, embed, and store each message independently. The inbox Refresh button requests an
+incremental Gmail sync and polls for newly indexed mail.
 
 New mail normally arrives through Gmail push notifications. Google Pub/Sub sends an authenticated
 request to the public webhook, where the Sync Lambda verifies Google's signed OIDC token before

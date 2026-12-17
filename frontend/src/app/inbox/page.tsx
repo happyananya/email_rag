@@ -120,16 +120,24 @@ export default function InboxPage() {
     setRefreshStatus("");
     setError("");
     try {
-      const rows = await api.threads(accountId);
-      setThreads(rows);
-      setHasMoreThreads(rows.length === 50);
-
-      if (threadId) {
-        const currentThread = await api.thread(accountId, threadId);
-        setEmails(currentThread.emails);
-        setSummary(currentThread.summary?.content ?? "");
+      const { queued } = await api.syncAccount(accountId);
+      setRefreshStatus(
+        queued
+          ? `Found ${queued} new email${queued === 1 ? "" : "s"}; updating inbox…`
+          : "Checking inbox…",
+      );
+      for (let attempt = 0; attempt < 7; attempt += 1) {
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 1500));
+        const rows = await api.threads(accountId);
+        setThreads(rows);
+        setHasMoreThreads(rows.length === 50);
+        if (threadId) {
+          const currentThread = await api.thread(accountId, threadId);
+          setEmails(currentThread.emails);
+          setSummary(currentThread.summary?.content ?? "");
+        }
       }
-      setRefreshStatus("Inbox is up to date");
+      setRefreshStatus("Inbox refreshed. Initial sync or new mail may still be processing.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -165,7 +173,7 @@ export default function InboxPage() {
             </span>
           </div>
         </details>
-        <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+        <select value={accountId} disabled={refreshing} onChange={(e) => setAccountId(e.target.value)}>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>{a.email_address}</option>
           ))}

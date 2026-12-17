@@ -68,10 +68,15 @@ def _decode_push_data(value: str) -> dict:
 def sync_account(account: dict, renew_watch: bool = False) -> int:
     gmail = GmailClient(account["secret_arn"])
     account_id = str(account["id"])
+    if not account["history_id"]:
+        # A newly connected account has not yet reached the Start backfill step.
+        return 0
     try:
         ids, latest = gmail.history_since(account["history_id"])
     except httpx.HTTPStatusError as e:
         if e.response.status_code == 404:  # history id too old: needs a fresh backfill
+            if account.get("status") == "backfilling":
+                return 0
             logger.warning("history expired", extra={"account_id": account_id})
             repo.update_sync_state(account_id, status="backfilling")
             boto3.client("stepfunctions").start_execution(
@@ -80,7 +85,7 @@ def sync_account(account: dict, renew_watch: bool = False) -> int:
             )
             return 0
         raise
-    queued = queue.enqueue_messages(account_id, ids)
+    queued = queue.enqueue_messages(account_id, ids, live=True)
 
     watch_exp = None
     expiring = account["watch_expiration"] is None or account["watch_expiration"] < (

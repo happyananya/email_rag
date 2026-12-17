@@ -10,11 +10,12 @@ _sqs = None
 MAX_BATCH_ATTEMPTS = 3
 
 
-def enqueue_messages(account_id: str, message_ids: list[str]) -> int:
+def enqueue_messages(account_id: str, message_ids: list[str], *, live: bool = False) -> int:
     global _sqs
     if _sqs is None:
         _sqs = boto3.client("sqs")
-    url = settings().ingest_queue_url
+    config = settings()
+    url = config.live_ingest_queue_url if live else config.ingest_queue_url
     for i in range(0, len(message_ids), 10):  # SQS batch limit
         batch = message_ids[i : i + 10]
         pending = [

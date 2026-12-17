@@ -75,7 +75,7 @@ Before redriving, all of these must be true:
 
 - the code or configuration causing the failures has been fixed and deployed;
 - a newly ingested test email completes successfully;
-- the main queue has no old backlog;
+- neither ingestion queue has an old backlog;
 - no Gmail backfill is running;
 - the worker error alarm is healthy.
 
@@ -87,7 +87,7 @@ The command is guarded to prevent accidental bulk replay:
 make dlq-redrive STAGE=dev CONFIRM=redrive
 ```
 
-Monitor the main queue depth, oldest-message age, Worker Lambda errors, Gmail throttling, and DLQ.
+Monitor both SQS queues, their oldest-message ages, Worker Lambda errors, Gmail throttling, and DLQ.
 The SQS move task returns failed messages to their original source queue. Do not purge the DLQ:
 purging is irreversible and removes the evidence needed to diagnose any remaining failures.
 

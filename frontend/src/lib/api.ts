@@ -73,6 +73,7 @@ export const api = {
   connectGmail: (state: string) => post<{ auth_url: string }>("/accounts/gmail/connect", { state }),
   gmailCallback: (code: string) => post<Account>("/accounts/gmail/callback", { code }),
   disconnect: (id: string) => request<{ deleted: string }>(`/accounts/${id}`, { method: "DELETE" }),
+  syncAccount: (id: string) => post<{ queued: number }>(`/accounts/${id}/sync`),
 
   threads: (accountId: string, before?: string) => {
     const query = before ? `?before=${encodeURIComponent(before)}` : "";

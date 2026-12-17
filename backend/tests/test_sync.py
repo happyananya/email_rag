@@ -56,6 +56,35 @@ def test_expired_history_starts_fresh_backfill(monkeypatch):
     assert '"account_id": "account-1"' in states.calls[0]["input"]
 
 
+def test_incremental_sync_uses_live_queue(monkeypatch):
+    class Gmail:
+        def __init__(self, _secret_arn):
+            pass
+
+        def history_since(self, history_id):
+            assert history_id == "before"
+            return ["new-message"], "after"
+
+    enqueued = []
+    updates = []
+    monkeypatch.setattr(sync, "GmailClient", Gmail)
+    monkeypatch.setattr(
+        sync.queue,
+        "enqueue_messages",
+        lambda account_id, ids, **kwargs: enqueued.append((account_id, ids, kwargs)) or len(ids),
+    )
+    monkeypatch.setattr(
+        sync.repo, "update_sync_state", lambda *args, **kwargs: updates.append((args, kwargs))
+    )
+
+    assert sync.sync_account({
+        "id": "account-1", "secret_arn": "secret", "history_id": "before",
+        "watch_expiration": None, "status": "backfilling",
+    }) == 1
+    assert enqueued == [("account-1", ["new-message"], {"live": True})]
+    assert updates[0][1]["history_id"] == "after"
+
+
 def _webhook_event(payload=None, authorization="Bearer signed-token"):
     data = payload or {"emailAddress": "person@example.com", "historyId": "123"}
     encoded = base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")

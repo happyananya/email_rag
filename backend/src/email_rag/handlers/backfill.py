@@ -21,8 +21,15 @@ MAX_BACKFILL = int(os.environ.get("MAX_BACKFILL_MESSAGES", "2000"))
 def start(event, _context):
     """Record the current historyId first so incremental sync picks up from here with no gap."""
     account = repo.get_account_by_id(event["account_id"])
-    profile = GmailClient(account["secret_arn"]).profile()
+    gmail = GmailClient(account["secret_arn"])
+    profile = gmail.profile()
     repo.update_sync_state(event["account_id"], history_id=str(profile["historyId"]))
+    if settings().gmail_pubsub_topic:
+        watch = gmail.watch(settings().gmail_pubsub_topic)
+        repo.update_sync_state(
+            event["account_id"],
+            watch_expiration=datetime.fromtimestamp(int(watch["expiration"]) / 1000, tz=UTC),
+        )
     return {"account_id": event["account_id"], "page_token": None, "queued": 0, "done": False}
 
 
@@ -39,12 +46,7 @@ def list_page(event, _context):
 
 
 def finish(event, _context):
-    account = repo.get_account_by_id(event["account_id"])
-    watch_exp = None
-    if settings().gmail_pubsub_topic:
-        w = GmailClient(account["secret_arn"]).watch(settings().gmail_pubsub_topic)
-        watch_exp = datetime.fromtimestamp(int(w["expiration"]) / 1000, tz=UTC)
-    repo.update_sync_state(event["account_id"], status="active", watch_expiration=watch_exp)
+    repo.update_sync_state(event["account_id"], status="active")
     logger.info("backfill complete", extra=event)
     return event
 

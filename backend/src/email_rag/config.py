@@ -17,6 +17,7 @@ class Settings:
     data_key_id: str
     email_bucket: str
     ingest_queue_url: str
+    live_ingest_queue_url: str
     backfill_state_machine_arn: str
     # Bedrock
     llm_model_id: str
@@ -44,6 +45,7 @@ def settings() -> Settings:
         data_key_id=env("DATA_KEY_ID", "alias/email-rag-data"),
         email_bucket=env("EMAIL_BUCKET", "email-rag-local"),
         ingest_queue_url=env("INGEST_QUEUE_URL", ""),
+        live_ingest_queue_url=env("LIVE_INGEST_QUEUE_URL", env("INGEST_QUEUE_URL", "")),
         backfill_state_machine_arn=env("BACKFILL_STATE_MACHINE_ARN", ""),
         llm_model_id=env(
             "LLM_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"

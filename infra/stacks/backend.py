@@ -76,6 +76,12 @@ class BackendStack(Stack):
             encryption=sqs.QueueEncryption.SQS_MANAGED,
             dead_letter_queue=sqs.DeadLetterQueue(queue=dlq, max_receive_count=4),
         )
+        live_queue = sqs.Queue(
+            self, "LiveIngestQueue",
+            visibility_timeout=Duration.minutes(6),
+            encryption=sqs.QueueEncryption.SQS_MANAGED,
+            dead_letter_queue=sqs.DeadLetterQueue(queue=dlq, max_receive_count=4),
+        )
 
         # ---------------- Shared Lambda config ----------------
         # Cross-platform bundling: build our pure-Python wheel, then fetch arm64 wheels for deps.
@@ -101,6 +107,7 @@ class BackendStack(Stack):
             "EMAIL_BUCKET": data.email_bucket.bucket_name,
             "DATA_KEY_ID": data.key.key_arn,
             "INGEST_QUEUE_URL": queue.queue_url,
+            "LIVE_INGEST_QUEUE_URL": live_queue.queue_url,
             "GOOGLE_CLIENT_SECRET_ARN": data.google_client_secret.secret_arn,
             # Legacy cross-stack reference retained to avoid destructive export removal. Runtime
             # webhook authentication uses Google OIDC and does not read this secret.
@@ -190,6 +197,8 @@ class BackendStack(Stack):
         api_fn.add_to_role_policy(llm_policy)
         for f in (sync_fn, backfill_fn):
             queue.grant_send_messages(f)
+        for f in (sync_fn, api_fn):
+            live_queue.grant_send_messages(f)
         # Retain the deployed cross-stack dependency while the legacy secret remains provisioned.
         data.webhook_secret.grant_read(sync_fn)
 
@@ -197,6 +206,11 @@ class BackendStack(Stack):
             queue, batch_size=5, max_batching_window=Duration.seconds(5),
             report_batch_item_failures=True,
             max_concurrency=2,  # protect Gmail's per-user quota during large backfills/redrives
+        ))
+        worker_fn.add_event_source(event_sources.SqsEventSource(
+            live_queue, batch_size=5, max_batching_window=Duration.seconds(1),
+            report_batch_item_failures=True,
+            max_concurrency=2,
         ))
 
         # Run DB migrations whenever the migration code changes.
@@ -310,6 +324,10 @@ class BackendStack(Stack):
                 self, "QueueBacklog", threshold=900, evaluation_periods=3,
                 alarm_description="Ingestion queue is falling behind (>15 min)",
             ),
+            live_queue.metric_approximate_age_of_oldest_message().create_alarm(
+                self, "LiveQueueBacklog", threshold=120, evaluation_periods=3,
+                alarm_description="New Gmail messages are falling behind (>2 min)",
+            ),
             api.metric_server_error(period=Duration.minutes(5)).create_alarm(
                 self, "Api5xx", threshold=5, evaluation_periods=1,
             ),
@@ -354,10 +372,14 @@ class BackendStack(Stack):
                 title="Ingestion queue",
                 left=[
                     queue.metric_approximate_number_of_messages_visible(),
+                    live_queue.metric_approximate_number_of_messages_visible(),
                     queue.metric_approximate_number_of_messages_not_visible(),
                     dlq.metric_approximate_number_of_messages_visible(),
                 ],
-                right=[queue.metric_approximate_age_of_oldest_message()],
+                right=[
+                    queue.metric_approximate_age_of_oldest_message(),
+                    live_queue.metric_approximate_age_of_oldest_message(),
+                ],
             ),
         )
         dashboard.add_widgets(
@@ -408,6 +430,7 @@ class BackendStack(Stack):
         CfnOutput(self, "GmailWebhookPath", value=f"{api.url}webhooks/gmail")
         CfnOutput(self, "GmailWebhookAudience", value=f"{api.url}webhooks/gmail")
         CfnOutput(self, "IngestQueueUrl", value=queue.queue_url)
+        CfnOutput(self, "LiveIngestQueueUrl", value=live_queue.queue_url)
         CfnOutput(self, "IngestDlqUrl", value=dlq.queue_url)
         CfnOutput(self, "IngestDlqArn", value=dlq.queue_arn)
         CfnOutput(self, "OperationsDashboardName", value=dashboard.dashboard_name)

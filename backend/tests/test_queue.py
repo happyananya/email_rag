@@ -18,7 +18,11 @@ class _Sqs:
 def _configure(monkeypatch, responses):
     client = _Sqs(responses)
     monkeypatch.setattr(queue, "_sqs", client)
-    monkeypatch.setattr(queue, "settings", lambda: SimpleNamespace(ingest_queue_url="queue-url"))
+    monkeypatch.setattr(
+        queue,
+        "settings",
+        lambda: SimpleNamespace(ingest_queue_url="backfill-url", live_ingest_queue_url="live-url"),
+    )
     return client
 
 
@@ -44,3 +48,12 @@ def test_enqueue_raises_on_sender_fault(monkeypatch):
 
     with pytest.raises(RuntimeError, match="rejected"):
         queue.enqueue_messages("account-1", ["message-1"])
+
+
+def test_live_messages_use_separate_queue(monkeypatch):
+    client = _configure(monkeypatch, [{}, {}])
+
+    queue.enqueue_messages("account-1", ["old-message"])
+    queue.enqueue_messages("account-1", ["new-message"], live=True)
+
+    assert [call["QueueUrl"] for call in client.calls] == ["backfill-url", "live-url"]

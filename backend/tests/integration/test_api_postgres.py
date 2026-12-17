@@ -124,6 +124,21 @@ def test_inbox_browsing(inbox):
     assert "Thursday at 3pm" in thread["emails"][0]["body"]  # decrypted from S3
 
 
+def test_manual_sync_requires_owned_account(inbox, make_account, monkeypatch):
+    calls = []
+    monkeypatch.setattr(api, "sync_account", lambda account: calls.append(account["id"]) or 1)
+
+    status, result = call(inbox.user, "POST", f"/accounts/{inbox.account_id}/sync")
+    assert status == 200 and result == {"queued": 1}
+    assert calls == [inbox.account["id"]]
+
+    other_user, other_account = make_account()
+    assert other_user["id"] != inbox.user["id"]
+    status, _ = call(inbox.user, "POST", f"/accounts/{other_account['id']}/sync")
+    assert status == 404
+    assert calls == [inbox.account["id"]]
+
+
 def test_raw_mail_is_encrypted_in_s3(inbox, fake_s3):
     prefix = f"users/{inbox.user['id']}/accounts/{inbox.account_id}/"
     stored = [body for key, (body, _meta) in fake_s3.objects.items() if key.startswith(prefix)]

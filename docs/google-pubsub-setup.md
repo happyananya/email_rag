@@ -66,9 +66,10 @@ Then run:
 make deploy STAGE=dev
 ```
 
-The next 15-minute scheduled Sync Lambda run registers or renews `users.watch` for connected Gmail
-accounts. To register immediately, invoke the deployed Sync Lambda once with an empty event from
-the AWS Lambda console.
+Newly connected accounts register `users.watch` as their backfill starts. The 15-minute scheduled
+Sync Lambda run renews expiring watches and recovers missed notifications. For accounts connected
+before push was configured, invoke the deployed Sync Lambda once with an empty event to register
+their watch immediately.
 
 ## Validation
 

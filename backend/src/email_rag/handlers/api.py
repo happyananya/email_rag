@@ -10,6 +10,7 @@ from aws_lambda_powertools.event_handler.exceptions import BadRequestError, NotF
 
 from email_rag import repo
 from email_rag.config import settings
+from email_rag.handlers.sync import sync_account
 from email_rag.services import gmail, llm, rag, secrets, storage
 from email_rag.services.mime import parse_raw
 
@@ -151,6 +152,13 @@ def disconnect_account(account_id: str):
 
 
 # --- inbox -----------------------------------------------------------------
+
+@app.post("/accounts/<account_id>/sync")
+def sync_inbox(account_id: str):
+    """Request an incremental Gmail sync for one account owned by the caller."""
+    user = current_user()
+    account = require_account(user["id"], account_id)
+    return {"queued": sync_account(account)}
 
 @app.get("/accounts/<account_id>/threads")
 def list_threads(account_id: str):

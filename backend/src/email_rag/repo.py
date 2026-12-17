@@ -103,7 +103,7 @@ def get_account_by_id(account_id: str) -> Row | None:
 def get_accounts_by_email(email_address: str) -> list[Row]:
     with db.system() as conn:
         return conn.execute(
-            "SELECT * FROM email_accounts WHERE email_address = %s AND status = 'active'",
+            "SELECT * FROM email_accounts WHERE email_address = %s AND status IN ('active', 'backfilling')",
             (email_address,),
         ).fetchall()
 
