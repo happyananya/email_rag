@@ -72,15 +72,25 @@ class BackendStack(Stack):
         )
         queue = sqs.Queue(
             self, "IngestQueue",
-            visibility_timeout=Duration.minutes(6),  # >= 6x worker timeout guidance
+            visibility_timeout=Duration.minutes(12),  # 6x the worker timeout
             encryption=sqs.QueueEncryption.SQS_MANAGED,
             dead_letter_queue=sqs.DeadLetterQueue(queue=dlq, max_receive_count=4),
         )
         live_queue = sqs.Queue(
             self, "LiveIngestQueue",
-            visibility_timeout=Duration.minutes(6),
+            visibility_timeout=Duration.minutes(12),
             encryption=sqs.QueueEncryption.SQS_MANAGED,
             dead_letter_queue=sqs.DeadLetterQueue(queue=dlq, max_receive_count=4),
+        )
+        gmail_sync_dlq = sqs.Queue(
+            self, "GmailSyncDlq", fifo=True, retention_period=Duration.days(14),
+            encryption=sqs.QueueEncryption.SQS_MANAGED,
+        )
+        gmail_sync_queue = sqs.Queue(
+            self, "GmailSyncQueue", fifo=True, content_based_deduplication=True,
+            visibility_timeout=Duration.minutes(30), retention_period=Duration.days(4),
+            encryption=sqs.QueueEncryption.SQS_MANAGED,
+            dead_letter_queue=sqs.DeadLetterQueue(queue=gmail_sync_dlq, max_receive_count=5),
         )
 
         # ---------------- Shared Lambda config ----------------
@@ -108,6 +118,7 @@ class BackendStack(Stack):
             "DATA_KEY_ID": data.key.key_arn,
             "INGEST_QUEUE_URL": queue.queue_url,
             "LIVE_INGEST_QUEUE_URL": live_queue.queue_url,
+            "GMAIL_SYNC_QUEUE_URL": gmail_sync_queue.queue_url,
             "GOOGLE_CLIENT_SECRET_ARN": data.google_client_secret.secret_arn,
             # Legacy cross-stack reference retained to avoid destructive export removal. Runtime
             # webhook authentication uses Google OIDC and does not read this secret.
@@ -188,7 +199,26 @@ class BackendStack(Stack):
 
         api_fn = fn("ApiFn", "email_rag.handlers.api.handler", Duration.seconds(29), memory=1024)
         sync_fn = fn("SyncFn", "email_rag.handlers.sync.handler", Duration.minutes(5))
-        worker_fn = fn("WorkerFn", "email_rag.handlers.worker.handler", Duration.minutes(1), memory=1024)
+        # Public webhook only validates Pub/Sub and queues work; it does not need DB/VPC access.
+        webhook_fn = lambda_.Function(
+            self, "GmailWebhookFn",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            architecture=lambda_.Architecture.ARM_64,
+            code=code,
+            handler="email_rag.handlers.sync.webhook_handler",
+            timeout=Duration.seconds(20),
+            memory_size=512,
+            environment={
+                "GMAIL_PUBSUB_AUDIENCE": env["GMAIL_PUBSUB_AUDIENCE"],
+                "GMAIL_PUBSUB_SERVICE_ACCOUNT": env["GMAIL_PUBSUB_SERVICE_ACCOUNT"],
+                "GMAIL_SYNC_QUEUE_URL": gmail_sync_queue.queue_url,
+                "POWERTOOLS_SERVICE_NAME": "email-rag-webhook",
+            },
+            tracing=lambda_.Tracing.ACTIVE,
+            log_group=logs.LogGroup(self, "GmailWebhookFnLogs", retention=logs.RetentionDays.ONE_MONTH),
+        )
+        gmail_sync_queue.grant_send_messages(webhook_fn)
+        worker_fn = fn("WorkerFn", "email_rag.handlers.worker.handler", Duration.minutes(2), memory=1024)
         backfill_fn = fn("BackfillFn", "email_rag.handlers.backfill.handler", Duration.minutes(2))
         migrate_fn = fn("MigrateFn", "email_rag.handlers.migrate.handler", Duration.minutes(5))
 
@@ -203,12 +233,17 @@ class BackendStack(Stack):
         data.webhook_secret.grant_read(sync_fn)
 
         worker_fn.add_event_source(event_sources.SqsEventSource(
-            queue, batch_size=5, max_batching_window=Duration.seconds(5),
+            queue, batch_size=1,
             report_batch_item_failures=True,
             max_concurrency=2,  # protect Gmail's per-user quota during large backfills/redrives
         ))
         worker_fn.add_event_source(event_sources.SqsEventSource(
-            live_queue, batch_size=5, max_batching_window=Duration.seconds(1),
+            live_queue, batch_size=1,
+            report_batch_item_failures=True,
+            max_concurrency=2,
+        ))
+        sync_fn.add_event_source(event_sources.SqsEventSource(
+            gmail_sync_queue, batch_size=1,
             report_batch_item_failures=True,
             max_concurrency=2,
         ))
@@ -304,9 +339,9 @@ class BackendStack(Stack):
             "ANY", apigw.LambdaIntegration(api_fn),
             authorizer=authorizer, authorization_type=apigw.AuthorizationType.COGNITO,
         )
-        # Gmail push webhook: API Gateway is public, but SyncFn verifies Google's signed OIDC JWT.
+        # Gmail push webhook is public; the dedicated Lambda verifies Google's signed OIDC JWT.
         api.root.add_resource("webhooks").add_resource("gmail").add_method(
-            "POST", apigw.LambdaIntegration(sync_fn), authorization_type=apigw.AuthorizationType.NONE,
+            "POST", apigw.LambdaIntegration(webhook_fn), authorization_type=apigw.AuthorizationType.NONE,
         )
 
         # ---------------- Monitoring (CloudWatch alarms + budget) ----------------
@@ -328,6 +363,10 @@ class BackendStack(Stack):
             live_queue.metric_approximate_age_of_oldest_message().create_alarm(
                 self, "LiveQueueBacklog", threshold=120, evaluation_periods=3,
                 alarm_description="New Gmail messages are falling behind (>2 min)",
+            ),
+            gmail_sync_dlq.metric_approximate_number_of_messages_visible().create_alarm(
+                self, "GmailSyncDlqNotEmpty", threshold=1, evaluation_periods=1,
+                alarm_description="Gmail notifications failed sync after retries",
             ),
             api.metric_server_error(period=Duration.minutes(5)).create_alarm(
                 self, "Api5xx", threshold=5, evaluation_periods=1,

@@ -99,10 +99,11 @@ def _oidc_settings():
     return SimpleNamespace(
         gmail_pubsub_audience="https://api.example/webhooks/gmail",
         gmail_pubsub_service_account="email-rag-push@example.iam.gserviceaccount.com",
+        gmail_sync_queue_url="https://sqs.example/sync.fifo",
     )
 
 
-def test_authenticated_webhook_syncs_matching_account(monkeypatch):
+def test_authenticated_webhook_queues_notification_without_syncing(monkeypatch):
     monkeypatch.setattr(sync, "settings", _oidc_settings)
     monkeypatch.setattr(
         sync,
@@ -113,18 +114,57 @@ def test_authenticated_webhook_syncs_matching_account(monkeypatch):
             "exp": int(time.time()) + 3600,
         },
     )
+    calls = []
     monkeypatch.setattr(
-        sync.repo,
-        "get_accounts_by_email",
+        sync.boto3, "client", lambda service: SimpleNamespace(
+            send_message=lambda **kwargs: calls.append((service, kwargs))
+        )
+    )
+
+    response = sync._handle_webhook(_webhook_event())
+
+    assert response["statusCode"] == 204
+    assert len(calls) == 1
+    assert calls[0][0] == "sqs"
+    assert calls[0][1]["QueueUrl"] == "https://sqs.example/sync.fifo"
+    assert json.loads(calls[0][1]["MessageBody"]) == {
+        "email_address": "person@example.com", "history_id": "123",
+    }
+    assert len(calls[0][1]["MessageGroupId"]) == 64
+
+
+def test_queued_notifications_sync_matching_account(monkeypatch):
+    monkeypatch.setattr(
+        sync.repo, "get_accounts_by_email",
         lambda email: [{"id": "account-1"}] if email == "person@example.com" else [],
     )
     synced = []
     monkeypatch.setattr(sync, "sync_account", lambda account: synced.append(account) or 0)
 
-    response = sync._handle_webhook(_webhook_event())
+    result = sync._handle_queued_notifications({"Records": [{
+        "messageId": "message-1",
+        "body": json.dumps({"email_address": "person@example.com", "history_id": "123"}),
+    }]})
 
-    assert response["statusCode"] == 204
+    assert result == {"batchItemFailures": []}
     assert synced == [{"id": "account-1"}]
+
+
+def test_queued_notification_failure_is_retried(monkeypatch):
+    monkeypatch.setattr(
+        sync.repo, "get_accounts_by_email", lambda _email: [{"id": "account-1"}],
+    )
+
+    def fail_sync(_account):
+        raise RuntimeError("Gmail unavailable")
+
+    monkeypatch.setattr(sync, "sync_account", fail_sync)
+    result = sync._handle_queued_notifications({"Records": [{
+        "messageId": "message-1",
+        "body": json.dumps({"email_address": "person@example.com", "history_id": "123"}),
+    }]})
+
+    assert result == {"batchItemFailures": [{"itemIdentifier": "message-1"}]}
 
 
 def test_webhook_rejects_missing_bearer_token(monkeypatch):

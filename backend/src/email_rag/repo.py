@@ -7,6 +7,7 @@
 Functions under "system" are for the sync/backfill pipeline only and run in `db.system()`.
 """
 
+import logging
 from datetime import date, datetime
 from typing import Any
 
@@ -15,17 +16,22 @@ from psycopg.types.json import Jsonb
 from email_rag import db
 
 Row = dict[str, Any]
+log = logging.getLogger(__name__)
+log.setLevel(logging.INFO)
 
 
 # --- users (no row-level security: looked up by Cognito sub before a tenant is known) ----
 
 def upsert_user(cognito_sub: str, email: str) -> Row:
-    return db.get_conn().execute(
+    log.info("repo stage=upsert_user_start")
+    row = db.get_conn().execute(
         """INSERT INTO users (cognito_sub, email) VALUES (%s, %s)
            ON CONFLICT (cognito_sub) DO UPDATE SET email = EXCLUDED.email
            RETURNING id, cognito_sub, email, created_at""",
         (cognito_sub, email),
     ).fetchone()
+    log.info("repo stage=upsert_user_complete")
+    return row
 
 
 def delete_user(user_id: str) -> None:
@@ -69,12 +75,15 @@ def create_account(user_id: str, email_address: str, secret_arn: str) -> Row:
 
 
 def list_accounts(user_id: str) -> list[Row]:
+    log.info("repo stage=list_accounts_start")
     with db.tenant(user_id) as conn:
-        return conn.execute(
+        rows = conn.execute(
             """SELECT id, provider, email_address, status, last_synced_at
                FROM email_accounts WHERE user_id = %s ORDER BY created_at""",
             (user_id,),
         ).fetchall()
+    log.info("repo stage=list_accounts_complete")
+    return rows
 
 
 def get_account(user_id: str, account_id: str) -> Row | None:

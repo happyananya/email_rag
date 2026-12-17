@@ -2,12 +2,13 @@
 
 Triggered by:
   * EventBridge Scheduler (periodic): syncs every active account and renews expiring watches.
-  * API Gateway POST /webhooks/gmail (Gmail push via Google Cloud Pub/Sub): syncs one mailbox.
+  * SQS notifications from the Gmail Pub/Sub webhook: syncs matching mailboxes.
 New message ids are put on the SQS ingestion queue for the Worker Lambda.
 """
 
 import base64
 import binascii
+import hashlib
 import json
 import time
 from datetime import UTC, datetime, timedelta
@@ -107,20 +108,44 @@ def _handle_webhook(event: dict) -> dict:
         push = json.loads(event.get("body") or "{}")
         data = _decode_push_data(push["message"]["data"])
         email_address = data["emailAddress"]
+        history_id = str(data["historyId"])
     except (binascii.Error, KeyError, TypeError, ValueError):
         logger.warning("Pub/Sub supplied a malformed Gmail notification")
         return {"statusCode": 400, "body": "invalid notification"}
+    if not isinstance(email_address, str) or not email_address or not history_id:
+        return {"statusCode": 400, "body": "invalid notification"}
 
-    for account in repo.get_accounts_by_email(email_address):
-        sync_account(account)
-    # A 2xx acknowledges the push; EventBridge remains the fallback for delayed/dropped pushes.
+    boto3.client("sqs").send_message(
+        QueueUrl=settings().gmail_sync_queue_url,
+        MessageBody=json.dumps({"email_address": email_address, "history_id": history_id}),
+        MessageGroupId=hashlib.sha256(email_address.lower().encode()).hexdigest(),
+    )
+    # Acknowledge only after SQS accepts the notification. EventBridge remains the fallback.
     return {"statusCode": 204, "body": ""}
 
 
 @logger.inject_lambda_context
+def webhook_handler(event, context):
+    return _handle_webhook(event)
+
+
+def _handle_queued_notifications(event: dict) -> dict:
+    failures = []
+    for record in event["Records"]:
+        try:
+            notification = json.loads(record["body"])
+            for account in repo.get_accounts_by_email(notification["email_address"]):
+                sync_account(account)
+        except Exception:
+            logger.exception("queued Gmail sync failed", extra={"message_id": record["messageId"]})
+            failures.append({"itemIdentifier": record["messageId"]})
+    return {"batchItemFailures": failures}
+
+
+@logger.inject_lambda_context
 def handler(event, context):
-    if "httpMethod" in event:
-        return _handle_webhook(event)
+    if "Records" in event:
+        return _handle_queued_notifications(event)
 
     total = 0
     for account in repo.list_active_accounts():

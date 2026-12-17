@@ -12,6 +12,7 @@ migrations/003_row_level_security.sql read, so nothing carries over to the next 
 """
 
 import json
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -24,6 +25,8 @@ from psycopg.rows import dict_row
 from email_rag.config import settings
 
 _conn: psycopg.Connection | None = None
+log = logging.getLogger(__name__)
+log.setLevel(logging.INFO)
 
 
 def _dsn() -> str:
@@ -32,9 +35,11 @@ def _dsn() -> str:
         return s.database_url
     if not s.db_secret_arn:
         raise RuntimeError("Set DATABASE_URL or DB_SECRET_ARN")
+    log.info("db stage=secret_fetch_start")
     secret = json.loads(
         boto3.client("secretsmanager").get_secret_value(SecretId=s.db_secret_arn)["SecretString"]
     )
+    log.info("db stage=secret_fetch_complete")
     return (
         f"postgresql://{secret['username']}:{secret['password']}@{secret['host']}:"
         f"{secret['port']}/{secret.get('dbname', 'emailrag')}?sslmode=require"
@@ -44,12 +49,18 @@ def _dsn() -> str:
 def get_conn() -> psycopg.Connection:
     global _conn
     if _conn is None or _conn.closed:
-        conn = psycopg.connect(_dsn(), autocommit=True, row_factory=dict_row)
+        dsn = _dsn()
+        log.info("db stage=connect_start")
+        conn = psycopg.connect(dsn, autocommit=True, row_factory=dict_row, connect_timeout=5)
+        log.info("db stage=connect_complete")
         role = settings().db_app_role
         if role:
             # Drop the master user's privileges so row-level security always applies.
+            log.info("db stage=set_role_start")
             conn.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(role)))
+            log.info("db stage=set_role_complete")
         register_vector(conn)
+        log.info("db stage=ready")
         _conn = conn
     return _conn
 
