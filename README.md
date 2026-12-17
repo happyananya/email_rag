@@ -268,30 +268,4 @@ make outputs STAGE=dev
 
 Google OAuth credentials must be stored in Secrets Manager after the first deployment. Gmail push
 synchronization also requires the Google Pub/Sub topic, authenticated push subscription, and Gmail
-publisher permission described in the setup guide below.
-
-## Project documentation
-
-- [Project proposal](docs/project-proposal.pdf)
-- [Architecture diagram](docs/architecture.pdf)
-- [Architecture and implementation overview](docs/architecture.md)
-- [Google Pub/Sub synchronization setup](docs/google-pubsub-setup.md)
-- [Deployment and operations runbook](docs/operations.md)
-- [AWS service configuration and team responsibilities](docs/team-aws-setup.md)
-
-## Current scope
-
-| Proposal item | Current status |
-|---|---|
-| AWS-hosted web application with authentication | Implemented and deployed |
-| Gmail OAuth, initial backfill, and incremental synchronization | Implemented |
-| Thread and single-email summaries, configurable reply drafts, and action-item extraction | Implemented |
-| Source-cited inbox Q&A using semantic search | Implemented |
-| Multiple connected Gmail accounts | Implemented |
-| Tenant isolation, encryption, monitoring, and cost controls | Implemented |
-| Gmail deletion and label changes | Not synchronized; the incremental sync indexes newly added messages |
-| Outlook, Yahoo, and calendar integrations | Stretch goal; not implemented |
-| Provider-side reply sending and follow-up reminders | Stretch goal; not implemented |
-| Digests, priority classification, and automated PII redaction | Stretch goal; not implemented |
-
-Reply drafts are generated for review and editing but are not sent by the application.
+publisher permission in Google Cloud.

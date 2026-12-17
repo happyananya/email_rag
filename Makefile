@@ -83,7 +83,7 @@ dlq-peek:
 
 # Intentionally guarded: only redrive after fixing the root cause and checking queue capacity.
 dlq-redrive:
-	@test "$(CONFIRM)" = "redrive" || { echo "Refusing. Re-run with CONFIRM=redrive after following docs/operations.md."; exit 1; }
+	@test "$(CONFIRM)" = "redrive" || { echo "Refusing. Check the root cause and queue capacity, then re-run with CONFIRM=redrive."; exit 1; }
 	@DLQ_ARN=$$(aws cloudformation describe-stacks --stack-name EmailRag-$(STAGE)-Backend \
 		--query "Stacks[0].Outputs[?OutputKey=='IngestDlqArn'].OutputValue | [0]" --output text); \
 	test "$$DLQ_ARN" != "None" || { echo "IngestDlqArn output not found; deploy the latest backend stack first."; exit 1; }; \
