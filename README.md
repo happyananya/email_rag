@@ -60,7 +60,8 @@ The project was designed around five goals:
   notifications, with a scheduled 15-minute synchronization fallback.
 - An inbox view that renders both plain-text and HTML email content.
 - In-app inbox refresh without reloading the entire page.
-- Thread summaries generated on demand and cached until the thread changes.
+- Thread summaries generated on demand and cached until the thread changes, plus summaries of
+  individual emails within a thread.
 - Editable reply drafts with selectable tone and length.
 - Action-item extraction with open and completed states.
 - Semantic inbox questions across all connected Gmail accounts or one selected account.
@@ -136,6 +137,15 @@ These choices favor operational simplicity, recoverability, and course-project c
 maximum-scale infrastructure. The initial proposal considered Aurora PostgreSQL; the deployed
 environment uses a standard encrypted RDS PostgreSQL instance with `pgvector`, while preserving the
 same relational and vector-search design.
+
+### Changes from the original proposal
+
+| Proposed | Built | Reason |
+|---|---|---|
+| Aurora PostgreSQL with pgvector | RDS PostgreSQL 16 with pgvector | Fits the AWS account plan and stays private; same schema and vector search |
+| Route 53 domain and ACM certificate | CloudFront URL; custom domain is optional in the CDK stack | No custom domain is configured for the deployment |
+| Inbox Q&A reloads source emails from S3 | Q&A uses the chunk text stored next to each vector | Avoids extra S3 reads and decryption per question; citations still open the full email |
+| Questions over the full inbox | Initial backfill is capped at 2,000 messages; new mail keeps syncing | Bounds embedding cost and Gmail API quota use |
 
 ## AWS services and responsibilities
 
@@ -267,7 +277,7 @@ publisher permission described in the setup guide below.
 |---|---|
 | AWS-hosted web application with authentication | Implemented and deployed |
 | Gmail OAuth, initial backfill, and incremental synchronization | Implemented |
-| Thread summaries, configurable reply drafts, and action-item extraction | Implemented |
+| Thread and single-email summaries, configurable reply drafts, and action-item extraction | Implemented |
 | Source-cited inbox Q&A using semantic search | Implemented |
 | Multiple connected Gmail accounts | Implemented |
 | Tenant isolation, encryption, monitoring, and cost controls | Implemented |

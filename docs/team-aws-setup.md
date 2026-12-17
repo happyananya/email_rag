@@ -14,13 +14,12 @@ up each AWS service in the architecture.
 
 | Role | Owner | Backup | Owns (AWS services) |
 |---|---|---|---|
-| **A. Infra & DevOps lead** | _(assign)_ | B | IAM, VPC/NAT, CloudFormation/CDK, CloudWatch, X-Ray, CloudTrail, Budgets, CI/CD |
-| **B. Data & Ingestion** | _(assign)_ | C | RDS PostgreSQL + pgvector, S3 (email bucket), SQS + DLQ, Lambda (Sync, Worker, Backfill), Step Functions, EventBridge |
-| **C. AI & API** | _(assign)_ | B | Amazon Bedrock, API Gateway, Lambda (API) |
-| **D. Frontend, Auth & Security** | _(assign)_ | A | Route 53, ACM, S3 (web) + CloudFront, Cognito, Secrets Manager, KMS |
+| **A. Infra & DevOps lead** | Aman Kumar | B | IAM, VPC/NAT, CloudFormation/CDK, CloudWatch, X-Ray, CloudTrail, Budgets, CI/CD |
+| **B. Data & Ingestion** | Gurleen Kaur | C | RDS PostgreSQL + pgvector, S3 (email bucket), SQS + DLQ, Lambda (Sync, Worker, Backfill), Step Functions, EventBridge |
+| **C. AI & API** | Harindham Sharma | B | Amazon Bedrock, API Gateway, Lambda (API) |
+| **D. Frontend, Auth & Security** | Ananya Agarwal | A | Route 53, ACM, S3 (web) + CloudFront, Cognito, Secrets Manager, KMS |
 
-Team: Gurleen Kaur, Aman Kumar, Harindham Sharma, Ananya Agarwal. Fill in the Owner and Backup
-columns above. The backup reviews the owner's PRs and can take over if the owner is blocked.
+The backup reviews the owner's PRs and can take over if the owner is blocked.
 
 ---
 
@@ -319,8 +318,9 @@ OAuth client and consent screen, and B owns the Pub/Sub topic and push subscript
 - [x] C2. Confirm the Claude model ID available in `us-east-1`; set `llmModelId` context if it differs.
 - [x] C3. After the first successful Lambda invocation, tighten Bedrock `resources` from `*` to the
       final foundation-model and inference-profile ARNs.
-- [ ] C4. Measure latency: summary < ~10 s, draft < ~15 s. Tune `max_tokens` or evaluate another model if needed.
-- [ ] C5. (Eval set built in backend/evals; run make rag-eval and record results.) Build a small RAG eval set (20–30 questions with known answers from a test inbox); tune chunk size and `RAG_TOP_K`.
+- [x] C4. Measure latency: summary < ~10 s, draft < ~15 s. Recorded in
+      [the evaluation report](../backend/evals/results/published/evaluation-report.md) (p90 2.60 s and 1.55 s).
+- [x] C5. (Results recorded in backend/evals/results/published.) Build a small RAG eval set (20–30 questions with known answers from a test inbox); tune chunk size and `RAG_TOP_K`.
 - [x] C6. API Gateway: throttling per stage, access logging, request validation.
 - [x] C7. Summary caching: return the stored summary unless the thread has new messages.
 - [x] C8. API integration tests (local Postgres + mocked Bedrock).

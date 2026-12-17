@@ -1,4 +1,4 @@
-# Local Postgres with pgvector (mirrors Aurora PostgreSQL 16 + pgvector).
+# Local Postgres with pgvector (mirrors RDS PostgreSQL 16 + pgvector).
 # Apply the schema with `make migrate` after `docker compose up -d`.
 services:
   db:

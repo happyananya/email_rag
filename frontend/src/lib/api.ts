@@ -84,6 +84,8 @@ export const api = {
     ),
   summarize: (accountId: string, threadId: string) =>
     post<{ content: string }>(`/accounts/${accountId}/threads/${threadId}/summary`),
+  summarizeEmail: (accountId: string, threadId: string, emailId: string) =>
+    post<{ content: string }>(`/accounts/${accountId}/threads/${threadId}/emails/${emailId}/summary`),
   draft: (accountId: string, threadId: string, tone: string, length: string, instructions = "") =>
     post<{ content: string }>(`/accounts/${accountId}/threads/${threadId}/draft`, {
       tone,

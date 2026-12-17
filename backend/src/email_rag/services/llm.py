@@ -71,6 +71,15 @@ def summarize_thread(emails: list[dict[str, Any]]) -> str:
     )
 
 
+def summarize_email(email: dict[str, Any]) -> str:
+    return _complete(
+        f"{format_emails([email])}\n\nSummarize this single email in 1-3 concise bullet points: "
+        "the main point, any dates or decisions, and what (if anything) is expected from the "
+        "reader. Output only the bullets.",
+        max_tokens=1024,
+    )
+
+
 def draft_reply(emails: list[dict[str, Any]], tone: str, length: str, instructions: str = "") -> str:
     extra = f"\nAdditional guidance from the user: {instructions}" if instructions else ""
     return _complete(

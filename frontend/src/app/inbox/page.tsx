@@ -13,6 +13,7 @@ export default function InboxPage() {
   const [threadId, setThreadId] = useState("");
   const [emails, setEmails] = useState<Email[]>([]);
   const [summary, setSummary] = useState("");
+  const [emailSummaries, setEmailSummaries] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState("");
   const [tone, setTone] = useState("professional");
   const [length, setLength] = useState("short");
@@ -256,6 +257,18 @@ export default function InboxPage() {
               >
                 <div><strong>{m.sender}</strong> <span className="muted">{m.sent_at && new Date(m.sent_at).toLocaleString()}</span></div>
                 <div className="muted">{m.subject}</div>
+                {emails.length > 1 && !emailSummaries[m.id] && (
+                  <button type="button" className="email-summary-button" disabled={!!busy}
+                          onClick={() => run(`email-${m.id}`, async () => {
+                            const { content } = await api.summarizeEmail(accountId, threadId, m.id);
+                            setEmailSummaries((current) => ({ ...current, [m.id]: content }));
+                          })}>
+                    {busy === `email-${m.id}` ? "Summarizing…" : "Summarize this email"}
+                  </button>
+                )}
+                {emailSummaries[m.id] && (
+                  <div className="panel email-summary"><RichText>{emailSummaries[m.id]}</RichText></div>
+                )}
                 <EmailBody html={m.html_body} text={m.body} title={m.subject || "Email message"} />
                 {m.attachments.length > 0 && <div className="muted">Attachments: {m.attachments.join(", ")}</div>}
               </article>

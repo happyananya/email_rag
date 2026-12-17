@@ -276,14 +276,21 @@ def save_draft(
         ).fetchone()
 
 
+def parse_due_date(value: str | None) -> date | None:
+    """The model is asked for YYYY-MM-DD; keep the task without a date if it returns otherwise."""
+    try:
+        return date.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+
+
 def save_action_items(
     user_id: str, account_id: str, thread_id: str, items: list[dict[str, Any]]
 ) -> list[Row]:
     out = []
     with db.tenant(user_id) as conn:
         for item in items:
-            due = item.get("due_date")
-            due_date = date.fromisoformat(due) if due else None
+            due_date = parse_due_date(item.get("due_date"))
             row = conn.execute(
                 """INSERT INTO action_items (user_id, account_id, thread_id, description, owner, due_date)
                    VALUES (%s, %s, %s, %s, %s, %s)

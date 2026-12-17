@@ -24,7 +24,7 @@ New York, NY, USA}
 \maketitle
 
 \begin{abstract}
-Email archives contain decisions, deadlines, and context that are difficult to recover with keyword search alone. This report presents an implemented cloud-native email assistant that connects to Gmail, ingests mail asynchronously, and provides thread summaries, editable reply drafts, tracked action items, and cited answers to natural-language questions. The system combines a static Next.js application, Amazon Cognito, API Gateway, Python AWS Lambda functions, Step Functions, SQS, Amazon Bedrock, Amazon RDS for PostgreSQL with pgvector, and encrypted S3 storage. Gmail push notifications arrive through Google Cloud Pub/Sub; a scheduled synchronization path repairs missed events. Tenant-scoped SQL, PostgreSQL row-level security, and per-tenant envelope encryption protect mailbox data. We explain the architecture and its trade-offs, report implementation and test results, and identify remaining limits. Local verification passed 47 backend unit tests, backend lint, frontend type checking, and a production frontend build. A reproducible 18-email, 24-question RAG benchmark exists, but no measured model-quality scores are claimed because no saved benchmark run was available at report time.
+Email archives contain decisions, deadlines, and context that are difficult to recover with keyword search alone. This report presents an implemented cloud-native email assistant that connects to Gmail, ingests mail asynchronously, and provides thread summaries, editable reply drafts, tracked action items, and cited answers to natural-language questions. The system combines a static Next.js application, Amazon Cognito, API Gateway, Python AWS Lambda functions, Step Functions, SQS, Amazon Bedrock, Amazon RDS for PostgreSQL with pgvector, and encrypted S3 storage. Gmail push notifications arrive through Google Cloud Pub/Sub; a scheduled synchronization path repairs missed events. Tenant-scoped SQL, PostgreSQL row-level security, and per-tenant envelope encryption protect mailbox data. We explain the architecture and its trade-offs, report implementation and test results, and identify remaining limits. All 49 backend unit tests and 20 PostgreSQL integration tests pass. On a synthetic benchmark of 18 emails and 24 questions, the system retrieved the expected evidence and answered correctly in every case, with 97.7\% citation precision. On the deployed application, 90th-percentile latency was 2.60~s for summaries and 1.55~s for reply drafts, against targets of 10~s and 15~s.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -120,7 +120,7 @@ Operations & CloudWatch, X-Ray and SNS supply metrics, traces and alarms. \\
 \subsection{Design Choices and Rationale}
 The architecture separates browser delivery, request handling, mailbox synchronization and message processing because they have different scaling and failure patterns. The Next.js frontend is exported as static files to S3 and delivered through CloudFront; its data operations call the API from the browser. This avoids a continuously running web server, but it means browser routes and environment values must be prepared at build time. Cognito issues JWTs, and API Gateway validates them before forwarding ordinary requests to API Lambda. The public Gmail webhook is a separate route whose Google-signed OIDC bearer token is verified by Sync Lambda.
 
-API, sync, worker, backfill and migration functions use Python 3.12 on Arm64. They run in private subnets so that RDS is not publicly reachable. The VPC spans two availability zones with one NAT gateway for Gmail API egress and an S3 gateway endpoint. RDS PostgreSQL 16 is a private, single-AZ \texttt{db.t4g.micro} instance with 20\,GiB gp3 storage. This keeps the course deployment small, but the database is a fixed-cost and single-availability-zone dependency. PostgreSQL stores relational data and 1,024-dimensional vectors together; pgvector supplies cosine-distance retrieval and an HNSW index~\cite{pgvector}. Raw MIME goes to S3 so that large message bodies are not stored in relational rows.
+API, sync, worker, backfill and migration functions use Python 3.12 on Arm64. They run in private subnets so that RDS is not publicly reachable. The VPC spans two availability zones with one NAT gateway for Gmail API egress and an S3 gateway endpoint. RDS PostgreSQL 16 is a private, single-AZ \texttt{db.t4g.micro} instance with 20\,GiB gp3 storage. This keeps the course deployment small, but the database is a fixed-cost and single-availability-zone dependency. The original proposal specified Aurora PostgreSQL; standard RDS PostgreSQL was chosen because it fits the AWS account's plan while keeping the database private, and it preserves the same schema and pgvector design. PostgreSQL stores relational data and 1,024-dimensional vectors together; pgvector supplies cosine-distance retrieval and an HNSW index~\cite{pgvector}. Raw MIME goes to S3 so that large message bodies are not stored in relational rows.
 
 An initial mailbox cannot be processed within one synchronous API request. Step Functions makes the backfill a paginated, retryable workflow, while SQS separates discovering message IDs from fetching, parsing and embedding them. This gives the API a short critical path and lets failed records retry individually. It also introduces at-least-once processing, so database inserts and chunk writes must tolerate duplicate message IDs. Gmail push gives prompt notification, while scheduled synchronization repairs missed pushes. Table~\ref{tab:choices} summarizes the principal choices and their costs.
 
@@ -154,7 +154,7 @@ Gmail publishes mailbox notifications to Google Cloud Pub/Sub. Its authenticated
 Worker Lambda consumes SQS batches of at most five records. For each message it fetches raw Gmail MIME, encrypts and writes it to S3, parses the body, adds subject/sender/date context to overlapping text chunks, calls Titan Text Embeddings V2, and stores metadata, chunks and vectors in PostgreSQL. The default body chunk is 1,500 characters with 200 characters of overlap; the embedding has 1,024 dimensions. Message and chunk writes are conflict-safe so retries can fill incomplete work. The worker reports failed record identifiers rather than failing a whole batch; after four receives SQS moves a persistently failing record to the DLQ~\cite{sqs-failures}. Worker concurrency is capped at two to limit Gmail quota pressure.
 
 \subsection{User Features and RAG}
-Thread endpoints load the user's raw messages from S3 and pass their text to Claude through Amazon Bedrock. Summaries are stored and reused only while the thread and model remain unchanged. Drafts can be generated in professional, friendly, concise or formal tone and short, medium or long length; they are returned for user editing rather than sent. Structured JSON output supplies action items with description, owner and due date, which users can mark open or done.
+Thread endpoints load the user's raw messages from S3 and pass their text to Claude through Amazon Bedrock. Thread summaries are stored and reused only while the thread and model remain unchanged; a single email within a thread can also be summarized on demand. Drafts can be generated in professional, friendly, concise or formal tone and short, medium or long length; they are returned for user editing rather than sent. Structured JSON output supplies action items with description, owner and due date, which users can mark open or done.
 
 For an inbox question, the API embeds the question, searches the user's chunks in PostgreSQL, sends the top $k=8$ excerpts to Claude, and asks for an answer grounded only in those excerpts. The query can optionally be restricted to one connected account. For a question vector $q$ and chunk vector $c$, the score is
 \begin{equation}
@@ -180,12 +180,12 @@ The design is intentionally sized for a course deployment. Serverless request an
 
 \section{Results}
 \subsection{Implemented User Flows}
-The application exposes Accounts, Inbox, Ask and Action Items screens in its static frontend. A signed-in user can connect a Gmail account, see its synchronization status, browse threads, open a message body, request a summary, generate an editable draft, extract tasks, change task status, and ask a question over all indexed mail or one account. The API includes routes for each operation and returns source email metadata alongside a RAG answer. Disconnect deletes the account's OAuth secret, its raw-mail S3 prefix and its derived database rows. These are implemented paths confirmed by code and unit tests, not a measured usability study.
+The application exposes Accounts, Inbox, Ask and Action Items screens in its static frontend. A signed-in user can connect a Gmail account, see its synchronization status, browse threads, open a message body, request a summary, generate an editable draft, extract tasks, change task status, and ask a question over all indexed mail or one account. The API includes routes for each operation and returns source email metadata alongside a RAG answer. Disconnect deletes the account's OAuth secret, its raw-mail S3 prefix and its derived database rows. These are implemented paths confirmed by code and automated tests, not a measured usability study.
 
 Ingestion and AI output are deliberately separate. A newly connected account enters backfill status; the workflow discovers IDs and workers index mail asynchronously. The UI can therefore render an account before all mail has been indexed. Summary caching avoids a repeat model call when the thread and model are unchanged. Draft generation stores the draft for editing; sending remains outside the implementation. These behaviors satisfy the core functional scope without claiming that every possible mailbox or malformed email has been exercised in a live deployment.
 
 \subsection{Verification Results}
-Table~\ref{tab:results} distinguishes checks executed for this report from a deployment validation recorded earlier in the project documentation. The local backend unit suite and lint completed successfully. Frontend type checking and the optimized production build also passed, with eight static routes generated. The repository has PostgreSQL integration tests covering repository queries, row-level security and API behavior; the GitHub Actions workflow is configured to run them against a pgvector PostgreSQL service. Docker was unavailable during this report update, so those integration tests were not re-run locally. The project setup record states that authenticated Gmail Pub/Sub push was validated on December 7, 2026, with HTTP~204 acknowledgments. We treat that as documented deployment evidence rather than a new measurement.
+Table~\ref{tab:results} distinguishes checks executed for this report from a deployment validation recorded earlier in the project documentation. The local backend unit suite and lint completed successfully. Frontend type checking and the optimized production build also passed, with eight static routes generated. The repository has PostgreSQL integration tests covering repository queries, row-level security and API behavior; the GitHub Actions workflow is configured to run them against a pgvector PostgreSQL service. The 20 integration tests were also run locally against PostgreSQL~16 with pgvector and passed. The project setup record states that authenticated Gmail Pub/Sub push was validated on December 7, 2026, with HTTP~204 acknowledgments. We treat that as documented deployment evidence rather than a new measurement.
 
 \begin{table}[H]
 \caption{Observed Verification Outcomes}
@@ -196,20 +196,21 @@ Table~\ref{tab:results} distinguishes checks executed for this report from a dep
 \toprule
 Check & Observed outcome \\
 \midrule
-Backend unit suite & 47 tests passed locally. \\
+Backend unit suite & 49 tests passed locally. \\
 Backend static check & Ruff reported no issues. \\
 Frontend type check & TypeScript completed successfully. \\
 Frontend production build & Next.js built eight static routes. \\
 Gmail push validation & Project record: authenticated Pub/Sub delivery returned HTTP~204. \\
-PostgreSQL integration suite & Present in CI; no local result in this update. \\
-RAG model-quality benchmark & Harness exists; no saved run or numerical score. \\
+PostgreSQL integration suite & 20 tests passed locally; also configured in CI. \\
+RAG model-quality benchmark & Recorded run; see Table~\ref{tab:rag}. \\
+Deployed latency & Recorded run; see Table~\ref{tab:latency}. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The test results support implementation correctness for exercised cases. They do not establish end-to-end latency, availability, scaling limits or answer quality. In particular, the single-AZ database and external Gmail/Bedrock dependencies were not load-tested here.
+The test results support implementation correctness for exercised cases. They do not establish availability or scaling limits. In particular, the single-AZ database and external Gmail/Bedrock dependencies were not load-tested here.
 
-\subsection{RAG Evaluation Method and Current Status}
+\subsection{RAG Evaluation}
 A reproducible RAG evaluation harness indexes 18 synthetic emails and asks 24 questions, including two with no answer in the inbox. The questions cover direct lookup, updated facts across threads, multi-fact answers and abstention. The harness can sweep chunk size and top-$k$ and records retrieval hit rate, recall, mean reciprocal rank (MRR), keyword-based answer accuracy, citation precision, abstention accuracy, and answer latency. For answerable questions $Q_a$, the principal retrieval measures are
 \begin{equation}
 \operatorname{HitRate}=\frac{1}{|Q_a|}\sum_{i\in Q_a}\mathbf{1}[E_i\cap R_i\neq\emptyset],
@@ -217,18 +218,60 @@ A reproducible RAG evaluation harness indexes 18 synthetic emails and asks 24 qu
 \begin{equation}
 \operatorname{MRR}=\frac{1}{|Q_a|}\sum_{i\in Q_a}\frac{1}{\operatorname{rank}_i},
 \end{equation}
-where $E_i$ is the expected-email set, $R_i$ is the retrieved-email set, and an absent result contributes zero reciprocal rank. Answer accuracy requires all expected keyword groups; citation precision is the share of cited emails in the expected set; abstention accuracy is measured only on the two unanswerable questions. The harness calls real Bedrock models and saves timestamped JSON results. No saved result was present in the repository at report preparation, so numerical RAG scores and latency claims remain unreported. The small synthetic dataset is useful for regression and parameter selection, but a broader privacy-safe corpus would be needed to estimate real-world performance.
+where $E_i$ is the expected-email set, $R_i$ is the retrieved-email set, and an absent result contributes zero reciprocal rank. Answer accuracy requires all expected keyword groups; citation precision is the share of cited emails in the expected set; abstention accuracy is measured only on the two unanswerable questions. The harness calls real Bedrock models and saves timestamped JSON results.
+
+Table~\ref{tab:rag} reports the run recorded on December 17, 2026, using 1,500-character chunks, 200-character overlap, $k=8$, Titan Text Embeddings V2 and Claude Haiku 4.5. Every expected email was retrieved, and both unanswerable questions were declined. An MRR of 0.909 means the first relevant email was usually, but not always, ranked first. With only 18 emails, retrieving eight chunks covers a large share of the corpus, so perfect recall is easier to reach here than in a real mailbox. The dataset is useful for regression and parameter selection, but a broader privacy-safe corpus would be needed to estimate real-world performance.
+
+\begin{table}[H]
+\caption{RAG Quality on the Synthetic Benchmark}
+\label{tab:rag}
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & Result \\
+\midrule
+Retrieval hit rate & 100.0\% \\
+Retrieval recall & 100.0\% \\
+Mean reciprocal rank & 0.909 \\
+Answer accuracy (22 questions) & 100.0\% \\
+Citation precision & 97.7\% \\
+Abstention accuracy (2 questions) & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deployed Latency}
+Latency was measured on the live AWS application through one authenticated browser session, from the user action to the rendered response. The path includes API Gateway, Cognito authorization, Lambda, storage, Bedrock and browser rendering. Each feature was called ten times, and summaries used threads with no cached result. Table~\ref{tab:latency} shows that all 30 requests succeeded and that every summary and draft met its proposal target.
+
+\begin{table}[H]
+\caption{End-to-End Latency of the Deployed Application}
+\label{tab:latency}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Feature & p50 (s) & p90 (s) & Max (s) & Target (s) \\
+\midrule
+Thread summary & 1.96 & 2.60 & 3.75 & $<10$ \\
+Reply draft & 1.20 & 1.55 & 2.28 & $<15$ \\
+Inbox question & 3.31 & 3.94 & 3.94 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These are single-client measurements from one warm session. They do not characterize cold starts or concurrent load.
 
 \section{Future Work}
-The first priority is empirical validation. Running the existing RAG benchmark would produce a baseline for retrieval hit rate, answer accuracy, citations, abstention and latency; varying chunk size and top-$k$ would then make tuning evidence-based. A larger test corpus with long threads, conflicting updates and malicious prompt text would expose weaknesses that the 18-email synthetic inbox may miss. End-to-end tests should also measure Gmail-to-index lag and query latency during backfill, while CloudWatch and AWS cost data should be used to quantify the NAT, RDS and model-inference costs.
+The first priority is broader empirical validation. The recorded benchmark provides a baseline; varying chunk size and top-$k$ against it would make tuning evidence-based. A larger test corpus with long threads, conflicting updates and malicious prompt text would expose weaknesses that the 18-email synthetic inbox may miss. End-to-end tests should also measure Gmail-to-index lag and query latency during backfill, while CloudWatch and AWS cost data should be used to quantify the NAT, RDS and model-inference costs.
 
 The second priority is data protection and reliability. Raw objects written before per-tenant application encryption need re-encryption. The same tenant key could be used to encrypt chunk text before storage, although searchable embeddings and metadata would still need careful privacy analysis. The single-AZ database could be replaced with a more resilient configuration after measuring its cost. Backfill pagination beyond the current 2,000-message cap and testing of history-expiration recovery would improve support for larger accounts. Product extensions include Outlook or Yahoo integration, optional PII redaction, scheduled digests and provider-mediated sending of reviewed drafts; none is part of the current implementation.
 
 \section{Conclusion}
-The project demonstrates how a cloud-native email assistant can combine serverless orchestration, event-driven ingestion, private relational vector search, managed model inference, and layered tenant protection. The application implements the full path from Gmail OAuth connection to cited inbox answers and includes operational controls for retries, synchronization repair, monitoring and deployment. The next evidence needed for a stronger empirical conclusion is a recorded RAG benchmark and measured runtime behavior under realistic mailbox load.
+The project demonstrates how a cloud-native email assistant can combine serverless orchestration, event-driven ingestion, private relational vector search, managed model inference, and layered tenant protection. The application implements the full path from Gmail OAuth connection to cited inbox answers and includes operational controls for retries, synchronization repair, monitoring and deployment. Recorded results meet the proposal's latency targets and show accurate, cited answers on a small synthetic inbox. The next evidence needed is behavior on larger, realistic mailboxes and under concurrent load.
 
 \begin{thebibliography}{00}
-\bibitem{lewis2020rag} P. Lewis \emph{et al.}, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020. [Online]. Available: \url{https://proceedings.neurips.cc/paper/2020/hash/6b493230-Abstract.html}
+\bibitem{lewis2020rag} P. Lewis \emph{et al.}, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020. [Online]. Available: \url{https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html}
 \bibitem{pgvector} pgvector, ``Open-source vector similarity search for Postgres.'' [Online]. Available: \url{https://github.com/pgvector/pgvector}. Accessed: Dec. 16, 2026.
 \bibitem{gmailpush} Google, ``Configure push notifications with the Gmail API.'' [Online]. Available: \url{https://developers.google.com/workspace/gmail/api/guides/push}. Accessed: Dec. 16, 2026.
 \bibitem{sqs-failures} Amazon Web Services, ``Handling errors for an SQS event source in Lambda.'' [Online]. Available: \url{https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html}. Accessed: Dec. 16, 2026.

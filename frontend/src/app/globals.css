@@ -119,6 +119,8 @@ button.remove-button:hover { border-color: #d14343; }
   background: color-mix(in srgb, var(--accent) 8%, var(--bg));
   scroll-margin-top: 20px;
 }
+.email-summary-button { margin-top: 8px; padding: 3px 10px; font-size: 0.85rem; }
+.email-summary { margin: 10px 0 0; }
 .email-body-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .email-frame {
   display: block;

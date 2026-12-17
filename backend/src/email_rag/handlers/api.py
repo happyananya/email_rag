@@ -37,10 +37,17 @@ def require_account(user_id: str, account_id: str) -> dict:
     return account
 
 
-def load_thread(user_id: str, account_id: str, thread_id: str) -> list[dict]:
+def load_thread(
+    user_id: str, account_id: str, thread_id: str, email_id: str | None = None
+) -> list[dict]:
+    """Load a thread's emails from S3, or only `email_id` when given."""
     rows = repo.get_thread_emails(user_id, account_id, thread_id)
     if not rows:
         raise NotFoundError("thread not found")
+    if email_id is not None:
+        rows = [r for r in rows if str(r["id"]) == email_id]
+        if not rows:
+            raise NotFoundError("email not found")
     out = []
     for r in rows:
         parsed = parse_raw(storage.get_raw_email(r["s3_key"], user_id))
@@ -184,6 +191,15 @@ def summarize(account_id: str, thread_id: str):
     return serialize(
         repo.save_summary(user["id"], account_id, thread_id, content, settings().llm_model_id)
     )
+
+
+@app.post("/accounts/<account_id>/threads/<thread_id>/emails/<email_id>/summary")
+def summarize_email(account_id: str, thread_id: str, email_id: str):
+    """Summarize one email of a thread. Not stored: only thread summaries are cached."""
+    user = current_user()
+    require_account(user["id"], account_id)
+    emails = load_thread(user["id"], account_id, thread_id, email_id)
+    return {"email_id": email_id, "content": llm.summarize_email(emails[0])}
 
 
 @app.post("/accounts/<account_id>/threads/<thread_id>/draft")

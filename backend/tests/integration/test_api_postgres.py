@@ -43,6 +43,9 @@ def ai(monkeypatch, fake_kms, fake_s3):
         calls.summary += 1
         return f"- {len(emails)} email(s) about {emails[0]['subject']}"
 
+    def summarize_one(email):
+        return f"- Single email: {email['subject']}"
+
     def draft(emails, tone, length, instructions):
         calls.draft += 1
         return f"[{tone}/{length}] Thanks, {emails[-1]['sender']}"
@@ -56,6 +59,7 @@ def ai(monkeypatch, fake_kms, fake_s3):
         return f"See [1] for: {question}"
 
     monkeypatch.setattr(llm, "summarize_thread", summarize)
+    monkeypatch.setattr(llm, "summarize_email", summarize_one)
     monkeypatch.setattr(llm, "draft_reply", draft)
     monkeypatch.setattr(llm, "extract_action_items", actions)
     monkeypatch.setattr(llm, "answer_question", answer)
@@ -136,6 +140,30 @@ def test_summary_is_cached(inbox, ai):
     assert first[1]["content"] == "- 2 email(s) about Q3 planning"
     assert second[1]["id"] == first[1]["id"]
     assert ai.summary == 1
+
+
+def test_single_email_summary(inbox, make_user):
+    thread = f"/accounts/{inbox.account_id}/threads/thread-q3"
+    emails = call(inbox.user, "GET", thread)[1]["emails"]
+    path = f"{thread}/emails/{emails[1]['id']}/summary"
+
+    status, result = call(inbox.user, "POST", path)
+    assert status == 200
+    assert result == {"email_id": emails[1]["id"], "content": "- Single email: Re: Q3 planning"}
+
+    assert call(inbox.user, "POST", f"{thread}/emails/not-an-email/summary")[0] == 404
+    assert call(make_user(), "POST", path)[0] == 404
+
+
+def test_action_item_with_unparseable_due_date_is_kept(inbox, monkeypatch):
+    monkeypatch.setattr(llm, "extract_action_items", lambda _emails: [
+        {"description": "Book the room", "owner": None, "due_date": "next Friday"},
+    ])
+    status, items = call(
+        inbox.user, "POST", f"/accounts/{inbox.account_id}/threads/thread-q3/action-items"
+    )
+    assert status == 200
+    assert items[0]["description"] == "Book the room" and items[0]["due_date"] is None
 
 
 def test_draft_reply(inbox):
