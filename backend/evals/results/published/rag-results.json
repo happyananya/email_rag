@@ -1,0 +1,715 @@
+{
+  "started_at": "2026-12-17T04:49:43.038847+00:00",
+  "configs": [
+    {
+      "chunk_chars": 1500,
+      "overlap": 200,
+      "top_k": 8,
+      "questions": 24,
+      "hit_rate": 1.0,
+      "recall": 1.0,
+      "mrr": 0.909,
+      "answer_accuracy": 1.0,
+      "citation_precision": 0.977,
+      "abstain_accuracy": 1.0,
+      "retrieval_p50_s": 0.01,
+      "answer_p50_s": 0.9,
+      "answer_p90_s": 1.01,
+      "results": [
+        {
+          "id": "q01",
+          "question": "Where and when is the team offsite?",
+          "expected_emails": [
+            "e01"
+          ],
+          "retrieved_emails": [
+            "e01",
+            "e02",
+            "e13",
+            "e18",
+            "e04",
+            "e06",
+            "e05",
+            "e15"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The team offsite is in Denver from May 4 to May 6, and the team is staying at the Copper Ridge Hotel downtown [1].",
+          "cited_emails": [
+            "e01"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.010938458028249443,
+          "answer_seconds": 0.8956636249786243
+        },
+        {
+          "id": "q02",
+          "question": "When can Marcus arrive at the offsite?",
+          "expected_emails": [
+            "e02"
+          ],
+          "retrieved_emails": [
+            "e02",
+            "e01",
+            "e15",
+            "e18",
+            "e04",
+            "e12",
+            "e16",
+            "e13"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "According to the excerpts, Marcus can only arrive at the offsite on May 5 in the afternoon [1]. He explains that he is the on-call engineer that weekend, which prevents him from arriving on the first day of the offsite (May 4) [1].",
+          "cited_emails": [
+            "e02"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.012895583000499755,
+          "answer_seconds": 0.993281000002753
+        },
+        {
+          "id": "q03",
+          "question": "How much was approved for the Q3 marketing budget?",
+          "expected_emails": [
+            "e03"
+          ],
+          "retrieved_emails": [
+            "e03",
+            "e11",
+            "e16",
+            "e17",
+            "e15",
+            "e01",
+            "e13",
+            "e18"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The approved Q3 marketing budget was $48,000 [1]. This was a reduction from the requested amount of $60,000, with the reduction coming entirely from paid ad spend while events and content remained fully funded [1].",
+          "cited_emails": [
+            "e03"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014396666025277227,
+          "answer_seconds": 1.0097887499723583
+        },
+        {
+          "id": "q04",
+          "question": "How much did we originally request for Q3 marketing?",
+          "expected_emails": [
+            "e03"
+          ],
+          "retrieved_emails": [
+            "e03",
+            "e11",
+            "e15",
+            "e18",
+            "e16",
+            "e01",
+            "e14",
+            "e09"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "According to the excerpts, you originally requested $60,000 for Q3 marketing [1].",
+          "cited_emails": [
+            "e03"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.016765291977208108,
+          "answer_seconds": 0.7001417079591192
+        },
+        {
+          "id": "q05",
+          "question": "When is Jordan Lee's onsite interview now?",
+          "expected_emails": [
+            "e18"
+          ],
+          "retrieved_emails": [
+            "e04",
+            "e18",
+            "e02",
+            "e01",
+            "e13",
+            "e15",
+            "e10",
+            "e14"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "answer": "Jordan Lee's onsite interview is now scheduled for December 11 at 2pm [2]. The interview was originally scheduled for December 9 at 10am [1], but Jordan requested to reschedule [2].",
+          "cited_emails": [
+            "e04",
+            "e18"
+          ],
+          "answer_correct": true,
+          "citation_precision": 0.5,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.01580624998314306,
+          "answer_seconds": 0.908595165994484
+        },
+        {
+          "id": "q06",
+          "question": "Who is on Jordan Lee's interview panel?",
+          "expected_emails": [
+            "e04",
+            "e18"
+          ],
+          "retrieved_emails": [
+            "e04",
+            "e18",
+            "e02",
+            "e13",
+            "e15",
+            "e10",
+            "e01",
+            "e16"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "Based on the excerpts, Jordan Lee's interview panel consists of **Marcus Webb (system design) and Priya Nair (product sense)** [1][2].",
+          "cited_emails": [
+            "e04",
+            "e18"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.015029792033601552,
+          "answer_seconds": 0.7320730409701355
+        },
+        {
+          "id": "q07",
+          "question": "What problem did Tidewater report?",
+          "expected_emails": [
+            "e05"
+          ],
+          "retrieved_emails": [
+            "e09",
+            "e05",
+            "e15",
+            "e06",
+            "e14",
+            "e17",
+            "e02",
+            "e10"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "answer": "Tidewater reported a problem with the dashboard CSV export feature [2]. Specifically, whenever they tried to export a dashboard to CSV with more than 50,000 rows, the export would time out after about a minute and return an empty file, which blocked their weekly operations report [2].",
+          "cited_emails": [
+            "e05"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014630666002631187,
+          "answer_seconds": 1.0132117500179447
+        },
+        {
+          "id": "q08",
+          "question": "What is the support ticket number for the CSV export problem?",
+          "expected_emails": [
+            "e05"
+          ],
+          "retrieved_emails": [
+            "e05",
+            "e06",
+            "e15",
+            "e08",
+            "e14",
+            "e13",
+            "e16",
+            "e17"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The support ticket number for the CSV export problem is **SUP-2291** [1]. This ticket was opened for the issue where dashboard CSV exports with more than 50,000 rows time out after about a minute, resulting in an empty file.",
+          "cited_emails": [
+            "e05"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014906167052686214,
+          "answer_seconds": 0.9719628329621628
+        },
+        {
+          "id": "q09",
+          "question": "When will the CSV export fix ship?",
+          "expected_emails": [
+            "e06"
+          ],
+          "retrieved_emails": [
+            "e05",
+            "e06",
+            "e14",
+            "e15",
+            "e13",
+            "e02",
+            "e07",
+            "e16"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "answer": "The CSV export fix will ship in release 4.12 on December 3 [2].",
+          "cited_emails": [
+            "e06"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.012713750009424984,
+          "answer_seconds": 0.7034310000017285
+        },
+        {
+          "id": "q10",
+          "question": "By when do I have to rotate my password?",
+          "expected_emails": [
+            "e07"
+          ],
+          "retrieved_emails": [
+            "e07",
+            "e10",
+            "e17",
+            "e12",
+            "e11",
+            "e02",
+            "e18",
+            "e08"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "You have to rotate your password by December 15 [1], according to the IT Helpdesk email stating \"All employees must rotate their SSO password by December 15.\"",
+          "cited_emails": [
+            "e07"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.015833665966056287,
+          "answer_seconds": 0.9049223749898374
+        },
+        {
+          "id": "q11",
+          "question": "Which VPN client version should I install?",
+          "expected_emails": [
+            "e07"
+          ],
+          "retrieved_emails": [
+            "e07",
+            "e14",
+            "e01",
+            "e05",
+            "e10",
+            "e16",
+            "e02",
+            "e13"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "According to the excerpts, you should install VPN client version 7.2 [1]. The IT Helpdesk email states: \"Please also update the VPN client to version 7.2; older versions will stop connecting after the deadline\" [1].",
+          "cited_emails": [
+            "e07"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014663749956525862,
+          "answer_seconds": 1.0093229170306586
+        },
+        {
+          "id": "q12",
+          "question": "Which sender address is the phishing warning about?",
+          "expected_emails": [
+            "e08"
+          ],
+          "retrieved_emails": [
+            "e08",
+            "e18",
+            "e12",
+            "e05",
+            "e04",
+            "e06",
+            "e17",
+            "e02"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "According to the phishing warning [1], the sender address being warned about is **billing@harborview-payments.co**. The Security Team notes that \"This is not our domain\" and advises not to open attachments or click payment links from this address.",
+          "cited_emails": [
+            "e08"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.013820416992530227,
+          "answer_seconds": 0.9109822500031441
+        },
+        {
+          "id": "q13",
+          "question": "What is the annual value of the Tidewater contract?",
+          "expected_emails": [
+            "e09"
+          ],
+          "retrieved_emails": [
+            "e09",
+            "e15",
+            "e05",
+            "e10",
+            "e03",
+            "e11",
+            "e17",
+            "e08"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The annual value of the Tidewater contract is $210,000 per year [1]. The renewal is for a two-year term starting January 1, 2027 [1].",
+          "cited_emails": [
+            "e09"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014722708030603826,
+          "answer_seconds": 0.7166244160034694
+        },
+        {
+          "id": "q14",
+          "question": "How long is the Tidewater renewal term?",
+          "expected_emails": [
+            "e09"
+          ],
+          "retrieved_emails": [
+            "e09",
+            "e15",
+            "e10",
+            "e05",
+            "e07",
+            "e12",
+            "e14",
+            "e03"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The Tidewater renewal term is two years [1], starting January 1, 2027, at $210,000 per year [1].",
+          "cited_emails": [
+            "e09"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014891583006829023,
+          "answer_seconds": 0.6859105419716798
+        },
+        {
+          "id": "q15",
+          "question": "When is my self-assessment due?",
+          "expected_emails": [
+            "e10"
+          ],
+          "retrieved_emails": [
+            "e10",
+            "e07",
+            "e12",
+            "e04",
+            "e18",
+            "e15",
+            "e02",
+            "e14"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "Your self-assessment for the year-end performance review is due December 12 [1].",
+          "cited_emails": [
+            "e10"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.01414495799690485,
+          "answer_seconds": 0.6113909999839962
+        },
+        {
+          "id": "q16",
+          "question": "Why was the November cloud bill over forecast?",
+          "expected_emails": [
+            "e11"
+          ],
+          "retrieved_emails": [
+            "e11",
+            "e08",
+            "e15",
+            "e03",
+            "e06",
+            "e05",
+            "e18",
+            "e16"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The November cloud bill was over forecast because of NAT gateway data processing from the ingestion workers [1]. The bill was $3,420, which is 18% above forecast, with most of the overage attributed to this cause [1].",
+          "cited_emails": [
+            "e11"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.016486166045069695,
+          "answer_seconds": 0.9952677089604549
+        },
+        {
+          "id": "q17",
+          "question": "When is my dentist appointment?",
+          "expected_emails": [
+            "e12"
+          ],
+          "retrieved_emails": [
+            "e12",
+            "e10",
+            "e18",
+            "e01",
+            "e07",
+            "e15",
+            "e04",
+            "e16"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "Your dentist appointment is on December 10 at 8:30am with Dr. Okafor at Smile Dental [1]. You should arrive ten minutes early [1].",
+          "cited_emails": [
+            "e12"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014759834040887654,
+          "answer_seconds": 0.7889580420451239
+        },
+        {
+          "id": "q18",
+          "question": "Where is the team lunch?",
+          "expected_emails": [
+            "e13"
+          ],
+          "retrieved_emails": [
+            "e13",
+            "e01",
+            "e02",
+            "e18",
+            "e04",
+            "e16",
+            "e12",
+            "e07"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "The team lunch is at Lotus Garden [1].",
+          "cited_emails": [
+            "e13"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.013730667007621378,
+          "answer_seconds": 0.6039064999786206
+        },
+        {
+          "id": "q19",
+          "question": "Why was the Insights v2 launch delayed, and to when?",
+          "expected_emails": [
+            "e14"
+          ],
+          "retrieved_emails": [
+            "e14",
+            "e18",
+            "e06",
+            "e17",
+            "e05",
+            "e04",
+            "e02",
+            "e07"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "According to the excerpts, the Insights v2 launch was delayed because \"the SSO integration with our identity provider needs more testing before enterprise customers can use it\" [1]. The launch date was moved from January 15 to February 2 [1].",
+          "cited_emails": [
+            "e14"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.011358291027136147,
+          "answer_seconds": 0.8965644999989308
+        },
+        {
+          "id": "q20",
+          "question": "Who is supposed to send the invoice to Tidewater?",
+          "expected_emails": [
+            "e15"
+          ],
+          "retrieved_emails": [
+            "e09",
+            "e15",
+            "e08",
+            "e05",
+            "e02",
+            "e03",
+            "e10",
+            "e01"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 0.5,
+          "answer": "According to the excerpts, Dana is supposed to send the invoice to Tidewater. This is listed as an action item from the standup meeting: \"Dana: send the December invoice to Tidewater.\" [2]",
+          "cited_emails": [
+            "e15"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.014275542052928358,
+          "answer_seconds": 0.7577047920203768
+        },
+        {
+          "id": "q21",
+          "question": "When and where is my DataConf talk?",
+          "expected_emails": [
+            "e16"
+          ],
+          "retrieved_emails": [
+            "e16",
+            "e18",
+            "e01",
+            "e04",
+            "e02",
+            "e17",
+            "e10",
+            "e13"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "Your DataConf talk is on **March 18 in Austin** [1]. The talk is titled \"Scaling RAG for Email\" and you have a 30-minute slot [1]. You need to submit your slides by March 1 [1].",
+          "cited_emails": [
+            "e16"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.013810625008773059,
+          "answer_seconds": 0.9945650000008754
+        },
+        {
+          "id": "q22",
+          "question": "How many rows cause the CSV export to time out?",
+          "expected_emails": [
+            "e05"
+          ],
+          "retrieved_emails": [
+            "e05",
+            "e06",
+            "e17",
+            "e11",
+            "e14",
+            "e08",
+            "e02",
+            "e01"
+          ],
+          "retrieval_hit": true,
+          "retrieval_recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "answer": "According to the excerpts, the CSV export times out with **more than 50,000 rows** [1]. The email states: \"Whenever we export a dashboard to CSV with more than 50,000 rows, the export times out after about a minute and we get an empty file\" [1].",
+          "cited_emails": [
+            "e05"
+          ],
+          "answer_correct": true,
+          "citation_precision": 1.0,
+          "abstained_correctly": null,
+          "retrieval_seconds": 0.015379791031591594,
+          "answer_seconds": 1.0486774580203928
+        },
+        {
+          "id": "q23",
+          "question": "What is the Wi-Fi password at the offsite hotel?",
+          "expected_emails": [],
+          "retrieved_emails": [
+            "e01",
+            "e07",
+            "e02",
+            "e18",
+            "e04",
+            "e13",
+            "e12",
+            "e16"
+          ],
+          "retrieval_hit": null,
+          "retrieval_recall": null,
+          "reciprocal_rank": null,
+          "answer": "The excerpts do not contain the Wi-Fi password at the offsite hotel. While email [1] confirms the team offsite at the Copper Ridge Hotel in Denver from May 4 to May 6, it does not include Wi-Fi password information.",
+          "cited_emails": [
+            "e01"
+          ],
+          "answer_correct": null,
+          "citation_precision": null,
+          "abstained_correctly": true,
+          "retrieval_seconds": 0.015031416027341038,
+          "answer_seconds": 0.9564717499888502
+        },
+        {
+          "id": "q24",
+          "question": "What did the CEO say about layoffs in 2027?",
+          "expected_emails": [],
+          "retrieved_emails": [
+            "e18",
+            "e14",
+            "e04",
+            "e02",
+            "e16",
+            "e13",
+            "e11",
+            "e03"
+          ],
+          "retrieval_hit": null,
+          "retrieval_recall": null,
+          "reciprocal_rank": null,
+          "answer": "The excerpts do not contain any information about what the CEO said about layoffs in 2027. None of the emails discuss this topic.",
+          "cited_emails": [],
+          "answer_correct": null,
+          "citation_precision": null,
+          "abstained_correctly": true,
+          "retrieval_seconds": 0.01551566697889939,
+          "answer_seconds": 0.5974183339858428
+        }
+      ]
+    }
+  ]
+}

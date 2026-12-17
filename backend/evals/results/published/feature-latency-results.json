@@ -1,0 +1,221 @@
+{
+  "kind": "feature_latency",
+  "started_at": "2026-12-17T04:52:15.062848+00:00",
+  "finished_at": "2026-12-17T04:52:33.294577+00:00",
+  "model_id": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "region": "us-east-1",
+  "dataset": "evals/dataset.json (synthetic)",
+  "runs_per_feature": 10,
+  "summary": {
+    "requests": 10,
+    "successful": 10,
+    "errors": 0,
+    "target_seconds": 10.0,
+    "within_target": 10,
+    "within_target_rate": 1.0,
+    "min_s": 0.809,
+    "mean_s": 0.989,
+    "p50_s": 0.923,
+    "p90_s": 1.127,
+    "max_s": 1.193
+  },
+  "draft": {
+    "requests": 10,
+    "successful": 10,
+    "errors": 0,
+    "target_seconds": 15.0,
+    "within_target": 10,
+    "within_target_rate": 1.0,
+    "min_s": 0.582,
+    "mean_s": 0.834,
+    "p50_s": 0.821,
+    "p90_s": 0.973,
+    "max_s": 0.983
+  },
+  "samples": {
+    "summary": [
+      {
+        "feature": "summary",
+        "thread_id": "hiring-jordan",
+        "message_count": 2,
+        "input_chars": 355,
+        "output_chars": 421,
+        "seconds": 1.055,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "offsite",
+        "message_count": 2,
+        "input_chars": 447,
+        "output_chars": 486,
+        "seconds": 1.063,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "tidewater-export",
+        "message_count": 2,
+        "input_chars": 494,
+        "output_chars": 541,
+        "seconds": 1.193,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "budget",
+        "message_count": 1,
+        "input_chars": 236,
+        "output_chars": 321,
+        "seconds": 0.889,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "cloud-bill",
+        "message_count": 1,
+        "input_chars": 173,
+        "output_chars": 407,
+        "seconds": 0.993,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "dataconf",
+        "message_count": 1,
+        "input_chars": 149,
+        "output_chars": 294,
+        "seconds": 0.923,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "dentist",
+        "message_count": 1,
+        "input_chars": 122,
+        "output_chars": 235,
+        "seconds": 0.809,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "insights-launch",
+        "message_count": 1,
+        "input_chars": 169,
+        "output_chars": 352,
+        "seconds": 0.912,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "it-security",
+        "message_count": 1,
+        "input_chars": 166,
+        "output_chars": 446,
+        "seconds": 1.127,
+        "error": null
+      },
+      {
+        "feature": "summary",
+        "thread_id": "newsletter",
+        "message_count": 1,
+        "input_chars": 119,
+        "output_chars": 359,
+        "seconds": 0.922,
+        "error": null
+      }
+    ],
+    "draft": [
+      {
+        "feature": "draft",
+        "thread_id": "hiring-jordan",
+        "message_count": 2,
+        "input_chars": 355,
+        "output_chars": 218,
+        "seconds": 0.793,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "offsite",
+        "message_count": 2,
+        "input_chars": 447,
+        "output_chars": 211,
+        "seconds": 0.814,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "tidewater-export",
+        "message_count": 2,
+        "input_chars": 494,
+        "output_chars": 207,
+        "seconds": 0.921,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "budget",
+        "message_count": 1,
+        "input_chars": 236,
+        "output_chars": 269,
+        "seconds": 0.821,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "cloud-bill",
+        "message_count": 1,
+        "input_chars": 173,
+        "output_chars": 238,
+        "seconds": 0.983,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "dataconf",
+        "message_count": 1,
+        "input_chars": 149,
+        "output_chars": 265,
+        "seconds": 0.92,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "dentist",
+        "message_count": 1,
+        "input_chars": 122,
+        "output_chars": 128,
+        "seconds": 0.582,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "insights-launch",
+        "message_count": 1,
+        "input_chars": 169,
+        "output_chars": 295,
+        "seconds": 0.973,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "it-security",
+        "message_count": 1,
+        "input_chars": 166,
+        "output_chars": 201,
+        "seconds": 0.685,
+        "error": null
+      },
+      {
+        "feature": "draft",
+        "thread_id": "newsletter",
+        "message_count": 1,
+        "input_chars": 119,
+        "output_chars": 224,
+        "seconds": 0.851,
+        "error": null
+      }
+    ]
+  }
+}

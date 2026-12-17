@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="416" viewBox="0 0 760 416" role="img" aria-label="Bedrock feature latency">
+<style>text{font-family:system-ui,sans-serif;fill:#172033}.title{font-size:20px;font-weight:700}.label{font-size:14px}.value{font-size:14px;font-weight:700}.track{fill:#e9edf5}</style>
+<rect width="100%" height="100%" rx="12" fill="#fff"/>
+<text class="title" x="24" y="36">Bedrock feature latency</text>
+<text class="label" x="24" y="86">Summary p50</text>
+<rect class="track" x="180" y="68" width="500" height="22" rx="5"/>
+<rect x="180" y="68" width="28.0" height="22" rx="5" fill="#2357d9"/>
+<text class="value" x="692" y="85">0.923s</text>
+<text class="label" x="24" y="140">Summary p90</text>
+<rect class="track" x="180" y="122" width="500" height="22" rx="5"/>
+<rect x="180" y="122" width="34.2" height="22" rx="5" fill="#6d8ce8"/>
+<text class="value" x="692" y="139">1.127s</text>
+<text class="label" x="24" y="194">Summary target</text>
+<rect class="track" x="180" y="176" width="500" height="22" rx="5"/>
+<rect x="180" y="176" width="303.0" height="22" rx="5" fill="#9aa4b5"/>
+<text class="value" x="692" y="193">10s</text>
+<text class="label" x="24" y="248">Draft p50</text>
+<rect class="track" x="180" y="230" width="500" height="22" rx="5"/>
+<rect x="180" y="230" width="24.9" height="22" rx="5" fill="#2f855a"/>
+<text class="value" x="692" y="247">0.821s</text>
+<text class="label" x="24" y="302">Draft p90</text>
+<rect class="track" x="180" y="284" width="500" height="22" rx="5"/>
+<rect x="180" y="284" width="29.5" height="22" rx="5" fill="#62a77f"/>
+<text class="value" x="692" y="301">0.973s</text>
+<text class="label" x="24" y="356">Draft target</text>
+<rect class="track" x="180" y="338" width="500" height="22" rx="5"/>
+<rect x="180" y="338" width="454.5" height="22" rx="5" fill="#9aa4b5"/>
+<text class="value" x="692" y="355">15s</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="362" viewBox="0 0 760 362" role="img" aria-label="RAG evaluation quality">
+<style>text{font-family:system-ui,sans-serif;fill:#172033}.title{font-size:20px;font-weight:700}.label{font-size:14px}.value{font-size:14px;font-weight:700}.track{fill:#e9edf5}</style>
+<rect width="100%" height="100%" rx="12" fill="#fff"/>
+<text class="title" x="24" y="36">RAG evaluation quality</text>
+<text class="label" x="24" y="86">Retrieval hit rate</text>
+<rect class="track" x="180" y="68" width="500" height="22" rx="5"/>
+<rect x="180" y="68" width="500.0" height="22" rx="5" fill="#2357d9"/>
+<text class="value" x="692" y="85">100%</text>
+<text class="label" x="24" y="140">Retrieval recall</text>
+<rect class="track" x="180" y="122" width="500" height="22" rx="5"/>
+<rect x="180" y="122" width="500.0" height="22" rx="5" fill="#2357d9"/>
+<text class="value" x="692" y="139">100%</text>
+<text class="label" x="24" y="194">Answer accuracy</text>
+<rect class="track" x="180" y="176" width="500" height="22" rx="5"/>
+<rect x="180" y="176" width="500.0" height="22" rx="5" fill="#2f855a"/>
+<text class="value" x="692" y="193">100%</text>
+<text class="label" x="24" y="248">Citation precision</text>
+<rect class="track" x="180" y="230" width="500" height="22" rx="5"/>
+<rect x="180" y="230" width="488.5" height="22" rx="5" fill="#2f855a"/>
+<text class="value" x="692" y="247">97.7%</text>
+<text class="label" x="24" y="302">Abstention accuracy</text>
+<rect class="track" x="180" y="284" width="500" height="22" rx="5"/>
+<rect x="180" y="284" width="500.0" height="22" rx="5" fill="#2f855a"/>
+<text class="value" x="692" y="301">100%</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="524" viewBox="0 0 760 524" role="img" aria-label="Deployed endpoint latency">
+<style>text{font-family:system-ui,sans-serif;fill:#172033}.title{font-size:20px;font-weight:700}.label{font-size:14px}.value{font-size:14px;font-weight:700}.track{fill:#e9edf5}</style>
+<rect width="100%" height="100%" rx="12" fill="#fff"/>
+<text class="title" x="24" y="36">Deployed endpoint latency</text>
+<text class="label" x="24" y="86">Summary p50</text>
+<rect class="track" x="180" y="68" width="500" height="22" rx="5"/>
+<rect x="180" y="68" width="59.4" height="22" rx="5" fill="#2357d9"/>
+<text class="value" x="692" y="85">1.959s</text>
+<text class="label" x="24" y="140">Summary p90</text>
+<rect class="track" x="180" y="122" width="500" height="22" rx="5"/>
+<rect x="180" y="122" width="78.7" height="22" rx="5" fill="#6d8ce8"/>
+<text class="value" x="692" y="139">2.596s</text>
+<text class="label" x="24" y="194">Summary target</text>
+<rect class="track" x="180" y="176" width="500" height="22" rx="5"/>
+<rect x="180" y="176" width="303.0" height="22" rx="5" fill="#9aa4b5"/>
+<text class="value" x="692" y="193">10s</text>
+<text class="label" x="24" y="248">Draft p50</text>
+<rect class="track" x="180" y="230" width="500" height="22" rx="5"/>
+<rect x="180" y="230" width="36.3" height="22" rx="5" fill="#2f855a"/>
+<text class="value" x="692" y="247">1.199s</text>
+<text class="label" x="24" y="302">Draft p90</text>
+<rect class="track" x="180" y="284" width="500" height="22" rx="5"/>
+<rect x="180" y="284" width="46.9" height="22" rx="5" fill="#62a77f"/>
+<text class="value" x="692" y="301">1.549s</text>
+<text class="label" x="24" y="356">Draft target</text>
+<rect class="track" x="180" y="338" width="500" height="22" rx="5"/>
+<rect x="180" y="338" width="454.5" height="22" rx="5" fill="#9aa4b5"/>
+<text class="value" x="692" y="355">15s</text>
+<text class="label" x="24" y="410">Ask p50</text>
+<rect class="track" x="180" y="392" width="500" height="22" rx="5"/>
+<rect x="180" y="392" width="100.5" height="22" rx="5" fill="#8b5cf6"/>
+<text class="value" x="692" y="409">3.315s</text>
+<text class="label" x="24" y="464">Ask p90</text>
+<rect class="track" x="180" y="446" width="500" height="22" rx="5"/>
+<rect x="180" y="446" width="119.3" height="22" rx="5" fill="#a78bfa"/>
+<text class="value" x="692" y="463">3.937s</text>
+</svg>

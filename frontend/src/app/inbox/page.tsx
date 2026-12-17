@@ -148,6 +148,22 @@ export default function InboxPage() {
     <>
       <div className="row" style={{ marginBottom: 16 }}>
         <label>Inbox</label>
+        <details className="sync-limit">
+          <summary
+            aria-label="About inbox synchronization limits"
+            title="About inbox synchronization limits"
+          >
+            i
+          </summary>
+          <div className="sync-limit-popover" role="note">
+            <strong>Initial sync limit</strong>
+            <span>
+              Gmail backfill indexes up to 2,000 existing messages per connected account.
+              New messages continue syncing automatically, but larger mailboxes may not be
+              fully searchable.
+            </span>
+          </div>
+        </details>
         <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>{a.email_address}</option>

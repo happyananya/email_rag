@@ -1,4 +1,4 @@
-.PHONY: setup backend-setup infra-setup frontend-setup db-up migrate test test-integration lint frontend-dev frontend-build synth deploy outputs dlq-status dlq-peek dlq-redrive rag-eval
+.PHONY: setup backend-setup infra-setup frontend-setup db-up migrate test test-integration lint frontend-dev frontend-build synth deploy outputs dlq-status dlq-peek dlq-redrive rag-eval latency-eval eval-report
 
 PY ?= python3.12
 CDK ?= npx -y aws-cdk@latest
@@ -35,6 +35,14 @@ test-integration: db-up migrate
 rag-eval: db-up migrate
 	cd backend && DATABASE_URL=$${DATABASE_URL:-postgresql://emailrag:emailrag@localhost:5433/emailrag} \
 		.venv/bin/python -m evals.run_rag_eval $(ARGS)
+
+# Measures the proposal's summary (<10s) and draft (<15s) latency targets with real Bedrock calls.
+latency-eval:
+	cd backend && .venv/bin/python -m evals.run_feature_latency_eval $(ARGS)
+
+# Renders the latest RAG and feature-latency results as Markdown and SVG charts.
+eval-report:
+	cd backend && .venv/bin/python -m evals.render_report $(ARGS)
 
 lint:
 	cd backend && .venv/bin/ruff check src tests evals

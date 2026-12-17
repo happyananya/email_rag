@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-17T05:09:22.172083+00:00",
+  "rag_source": "20261217T045006Z.json",
+  "latency_source": "20261217T045233Z-feature-latency.json",
+  "endpoint_source": "deployed-endpoint-results.json",
+  "report": "evaluation-report.md",
+  "charts": [
+    "rag-quality.svg",
+    "latency.svg",
+    "deployed-endpoint-latency.svg"
+  ]
+}

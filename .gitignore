@@ -31,4 +31,6 @@ frontend/.env.local
 .vscode/
 
 # RAG eval outputs
-backend/evals/results/
+backend/evals/results/*
+!backend/evals/results/published/
+!backend/evals/results/published/**

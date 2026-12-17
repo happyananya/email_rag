@@ -1,0 +1,48 @@
+{
+  "kind": "deployed_endpoint_latency",
+  "measured_at": "2026-12-17T05:08:05Z",
+  "application_url": "https://d1obu7czsxlvos.cloudfront.net",
+  "scope": "Authenticated browser interaction through the deployed AWS application",
+  "privacy": "Aggregate timings and statuses only; no email or generated content retained",
+  "methodology": {
+    "summary_and_draft": "Ten distinct threads without an existing cached summary; call order alternated",
+    "ask": "Ten neutral inbox questions; responses and sources discarded",
+    "timing_boundary": "UI action through rendered response, including API Gateway, Cognito, Lambda, storage, Bedrock and browser handling",
+    "session": "Single authenticated warm session; not a concurrency or load test",
+    "draft_delivery": "Drafts were generated inside the application but were not sent"
+  },
+  "summary": {
+    "requests": 10,
+    "successes": 10,
+    "errors": 0,
+    "mean_s": 2.09,
+    "p50_s": 1.959,
+    "p90_s": 2.596,
+    "max_s": 3.748,
+    "target_s": 10,
+    "within_target": 10,
+    "within_target_rate": 1.0
+  },
+  "draft": {
+    "requests": 10,
+    "successes": 10,
+    "errors": 0,
+    "mean_s": 1.296,
+    "p50_s": 1.199,
+    "p90_s": 1.549,
+    "max_s": 2.279,
+    "target_s": 15,
+    "within_target": 10,
+    "within_target_rate": 1.0
+  },
+  "ask": {
+    "requests": 10,
+    "successes": 10,
+    "errors": 0,
+    "mean_s": 3.435,
+    "p50_s": 3.315,
+    "p90_s": 3.937,
+    "max_s": 3.941
+  },
+  "browser_warnings": 0
+}
