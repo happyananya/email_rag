@@ -197,7 +197,7 @@ class BackendStack(Stack):
         api_fn.add_to_role_policy(llm_policy)
         for f in (sync_fn, backfill_fn):
             queue.grant_send_messages(f)
-        for f in (sync_fn, api_fn):
+        for f in (sync_fn, api_fn, backfill_fn):
             live_queue.grant_send_messages(f)
         # Retain the deployed cross-stack dependency while the legacy secret remains provisioned.
         data.webhook_secret.grant_read(sync_fn)
@@ -240,6 +240,7 @@ class BackendStack(Stack):
             }),
             payload_response_only=True,
         )
+        mark_error.next(sfn.Fail(self, "BackfillFailed"))
         for task in (start, list_page, finish):
             task.add_catch(mark_error, errors=["States.ALL"], result_path="$.error")
         more = (sfn.Choice(self, "MorePages")
