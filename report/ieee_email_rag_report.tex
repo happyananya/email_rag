@@ -13,11 +13,11 @@
 
 % Screenshot helper: includes figures/<name> when the file exists, otherwise draws a labelled
 % placeholder box so the report still compiles before every screenshot has been added.
-\newcommand{\screenshot}[2]{%
-  \IfFileExists{#1}%
-    {\includegraphics[width=\columnwidth]{#1}}%
-    {\fbox{\parbox[c][0.5\columnwidth][c]{0.94\columnwidth}{\centering\footnotesize
-      \textbf{Screenshot to add:} \texttt{#1}\\[3pt]#2}}}%
+\newcommand{\screenshot}[3][\linewidth]{%
+  \IfFileExists{#2}%
+    {\fbox{\includegraphics[width=\dimexpr#1-2\fboxsep-2\fboxrule\relax]{#2}}}%
+    {\fbox{\parbox[c][0.5\linewidth][c]{0.94\linewidth}{\centering\footnotesize
+      \textbf{Screenshot to add:} \texttt{#2}\\[3pt]#3}}}%
 }
 
 \title{A Cloud-Native, Multi-Tenant Email Assistant with\\
@@ -184,57 +184,61 @@ Email bodies are untrusted model input. The LLM system instruction says not to f
 \subsection{Cloud Operations and Cost}
 AWS CDK provisions four stacks and runs schema migrations during deployment through a CDK trigger. Lambda code is bundled as Linux Arm64 wheels with local pip, falling back to a Docker build image. GitHub Actions checks backend lint and unit tests, PostgreSQL integration tests against a pgvector service container, frontend type checks and build, and CDK synthesis. A deployment job, gated on all four checks passing, can use GitHub OIDC to assume an AWS role when the repository role variable is configured. The operations runbook specifies pre-deployment checks, smoke tests, rollback by redeploying a known-good commit, and guarded DLQ inspection and redrive; the redrive command refuses to run without explicit confirmation. Database migrations are forward-only.
 
-A CloudWatch dashboard shows API p50/p90 latency, API and Lambda errors, Lambda p90 duration, queue depth/age, DLQ depth, and Bedrock latency/throttles. Alarms cover any DLQ message, queue age of 15 minutes or more for three consecutive periods, five or more API 5xx responses in five minutes, and five or more errors in five minutes for each of the API, Sync, Worker and Backfill functions, with SNS email notification. X-Ray tracing is enabled on API Gateway, Lambda and Step Functions; API access logs and Lambda logs are retained for one month. An optional monthly AWS Budget sends an alert at 80\% of the configured threshold; the CDK context currently sets a USD~50 threshold. These controls improve operational visibility but are not a substitute for a measured service-level objective.
+A CloudWatch dashboard (Fig.~\ref{fig:cloudwatch}) shows API p50/p90 latency, API and Lambda errors, Lambda p90 duration, queue depth/age, DLQ depth, and Bedrock latency/throttles. Alarms cover any DLQ message, queue age of 15 minutes or more for three consecutive periods, five or more API 5xx responses in five minutes, and five or more errors in five minutes for each of the API, Sync, Worker and Backfill functions, with SNS email notification. X-Ray tracing is enabled on API Gateway, Lambda and Step Functions; API access logs and Lambda logs are retained for one month. An optional monthly AWS Budget sends an alert at 80\% of the configured threshold; the CDK context currently sets a USD~50 threshold. These controls improve operational visibility but are not a substitute for a measured service-level objective.
 
 The design is intentionally sized for a course deployment. Serverless request and ingestion components scale with activity, while the NAT gateway and single RDS instance are continuous-cost resources. The S3 raw-mail lifecycle moves objects to Intelligent-Tiering after 30 days. The single-AZ database is a cost choice and a remaining availability limitation. The backfill cap and worker concurrency limit bound workload and external API usage, but also limit how quickly very large mailboxes can be fully indexed.
 
 \section{Results}
 \subsection{Implemented User Flows}
-The application exposes Accounts, Inbox, Ask and Action Items screens in its static frontend. Figs.~\ref{fig:accounts}--\ref{fig:cloudwatch} show these screens and the operations dashboard on the deployed application; the screenshots use a test mailbox, and any personal information is redacted.
+The application exposes Accounts, Inbox, Ask and Action Items screens in its static frontend. Figs.~\ref{fig:accounts}--\ref{fig:ask} show these screens on the deployed application, captured from a team member's own connected NYU mailbox, and Fig.~\ref{fig:cloudwatch} shows the CloudWatch operations dashboard for the same deployment.
 
-A signed-in user connects a Gmail account and sees its synchronization status (Fig.~\ref{fig:accounts}). In the Inbox, the user browses threads 50 at a time with a cursor for older threads, refreshes the list, and opens a message body, which is rendered as HTML in an isolated frame with attachment names listed. From an open thread the user can request a thread summary or a summary of one email (Fig.~\ref{fig:summary}), and generate a reply draft in a chosen tone and length that appears in an editable text box (Fig.~\ref{fig:draft}). Extracted tasks appear on the Action Items screen with owner and due date, and a click marks each one done or open (Fig.~\ref{fig:actions}). On the Ask screen, the user asks a question over all indexed mail or one account; the answer carries numbered citations, and each cited source links to the corresponding message in the Inbox (Fig.~\ref{fig:ask}). Disconnect deletes the account's OAuth secret, its raw-mail S3 prefix and its derived database rows. Fig.~\ref{fig:cloudwatch} shows the CloudWatch operations dashboard for the same deployment. These are implemented paths confirmed by code, automated tests and the deployed application, not a measured usability study.
+A signed-in user connects a Gmail account and sees its synchronization status and last sync time (Fig.~\ref{fig:accounts}). Tasks extracted from threads are tracked on the Action Items screen, where each shows its owner and due date and a click marks it done or open (Fig.~\ref{fig:actions}). In the Inbox, the user selects a connected account and browses its threads, 50 at a time with a cursor for older threads, and can refresh the list (Fig.~\ref{fig:inbox}). Opening a thread renders the message body as HTML in an isolated frame with attachment names listed. From an open thread the user can request a thread summary or a summary of one email, extract action items, or generate a reply draft in a chosen tone and length that appears in an editable text box (Fig.~\ref{fig:draft}). On the Ask screen, the user asks a question over all indexed mail or one account; the answer carries numbered citations, and each cited source links to the corresponding message in the Inbox (Fig.~\ref{fig:ask}). Disconnect deletes the account's OAuth secret, its raw-mail S3 prefix and its derived database rows. These are implemented paths confirmed by code, automated tests and the deployed application, not a measured usability study.
 
-\begin{figure}[!t]
+\begin{figure*}[t]
 \centering
-\screenshot{figures/accounts.png}{Accounts screen: connected Gmail account with its sync status and Disconnect button.}
-\caption{Accounts screen after connecting Gmail. The account's synchronization status moves from backfilling to active once the initial backfill completes.}
+\begin{minipage}[b]{0.485\textwidth}
+\centering
+\screenshot{figures/accounts.png}{Accounts screen: connected Gmail account with its sync status.}
+\caption{Accounts screen with a connected Gmail account in active status and its last synchronization time.}
 \label{fig:accounts}
-\end{figure}
-
-\begin{figure}[!t]
-\centering
-\screenshot{figures/inbox-summary.png}{Inbox: thread list, an open thread, and the generated Summary panel.}
-\caption{Inbox with an open thread and its generated summary. Thread summaries are cached until a newer message arrives; individual emails can also be summarized.}
-\label{fig:summary}
-\end{figure}
-
-\begin{figure}[!t]
-\centering
-\screenshot{figures/draft.png}{Inbox: tone and length selectors and the editable Draft reply box.}
-\caption{Generated reply draft in the selected tone and length. The draft is editable and is never sent by the application.}
-\label{fig:draft}
-\end{figure}
-
-\begin{figure}[!t]
+\end{minipage}\hfill
+\begin{minipage}[b]{0.485\textwidth}
 \centering
 \screenshot{figures/action-items.png}{Action Items: extracted tasks with owner, due date and done checkbox.}
-\caption{Action Items screen. Tasks extracted from threads show owner and due date and can be marked done or reopened.}
+\caption{Action Items screen before any tasks have been extracted. Extracted tasks are listed here with owner and due date and can be marked done or reopened.}
 \label{fig:actions}
-\end{figure}
+\end{minipage}
+\end{figure*}
 
-\begin{figure}[!t]
+\begin{figure*}[t]
 \centering
-\screenshot{figures/ask-citations.png}{Ask: question, grounded answer with [n] citations, and the Sources list.}
-\caption{Ask screen with a grounded answer. Each numbered citation links to its source email, and the Sources list shows subject, sender and date for the cited excerpts.}
+\begin{minipage}[b]{0.34\textwidth}
+\centering
+\screenshot{figures/inbox.png}{Inbox: account selector, Refresh inbox button and thread list.}
+\caption{Inbox for the connected account. Each thread shows its subject, sender and a snippet; Refresh reloads the list after new mail is synchronized.}
+\label{fig:inbox}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.63\textwidth}
+\centering
+\screenshot{figures/draft.png}{Inbox: tone and length selectors and the editable Draft reply box.}
+\caption{Controls for an open thread and a reply generated in professional tone and short length. The draft is editable and is never sent by the application.}
+\label{fig:draft}
+\end{minipage}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\screenshot[0.72\textwidth]{figures/ask-citations.png}{Ask: question, grounded answer with [n] citations, and the Sources list.}
+\caption{Ask screen answering ``what is my CC meet scheduled for?'' across all inboxes. The answer cites two invitation emails as [1] and [3]; the Sources list shows each cited email's subject, sender and date with a link that opens it in the Inbox.}
 \label{fig:ask}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[!t]
+\begin{figure*}[t]
 \centering
-\screenshot{figures/cloudwatch.png}{CloudWatch operations dashboard: API latency, errors, Lambda duration, queue depth, Bedrock latency.}
-\caption{CloudWatch operations dashboard for the deployed stack: API latency, API and Lambda errors, Lambda duration, ingestion queue and DLQ depth, and Bedrock latency and throttles.}
+\screenshot[0.80\textwidth]{figures/cloudwatch.jpg}{CloudWatch operations dashboard.}
+\caption{CloudWatch operations dashboard (\texttt{EmailRag-dev-Backend-Ops}) for the deployed stack over a three-hour window: API latency, API and Lambda errors, Bedrock latency and throttles, Lambda p90 duration, and ingestion-queue depth and message age. In this window the error panel stays at zero, and the queue panel shows a burst of up to about 1,900 queued messages around 13:00 that drained within about half an hour.}
 \label{fig:cloudwatch}
-\end{figure}
+\end{figure*}
 
 Ingestion and AI output are deliberately separate. A newly connected account enters backfill status; the workflow discovers IDs and workers index mail asynchronously. The UI can therefore render an account before all mail has been indexed. Summary caching avoids a repeat model call until a newer message arrives in the thread or the model changes. Draft generation stores the draft for editing; sending remains outside the implementation. These behaviors satisfy the core functional scope without claiming that every possible mailbox or malformed email has been exercised in a live deployment.
 
