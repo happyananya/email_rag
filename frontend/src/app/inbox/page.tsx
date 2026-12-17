@@ -123,7 +123,7 @@ export default function InboxPage() {
       const { queued } = await api.syncAccount(accountId);
       setRefreshStatus(
         queued
-          ? `Found ${queued} new email${queued === 1 ? "" : "s"}; updating inbox…`
+          ? `Queued ${queued} email${queued === 1 ? "" : "s"} for indexing…`
           : "Checking inbox…",
       );
       for (let attempt = 0; attempt < 7; attempt += 1) {
@@ -199,7 +199,9 @@ export default function InboxPage() {
               <div className="muted">{t.snippet}</div>
             </li>
           ))}
-          {threads.length === 0 && !threadsLoading && <li className="muted">No emails synced yet.</li>}
+          {threads.length === 0 && !threadsLoading && (
+            <li className="muted">No emails indexed yet. Use Refresh inbox to check Gmail.</li>
+          )}
           {threadsLoading && threads.length === 0 && <li className="muted" role="status">Loading emails…</li>}
           {hasMoreThreads && (
             <li className="list-action">

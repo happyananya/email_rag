@@ -210,6 +210,14 @@ def list_threads(user_id: str, account_id: str, limit: int = 50, before: datetim
         ).fetchall()
 
 
+def has_emails(user_id: str, account_id: str) -> bool:
+    with db.tenant(user_id) as conn:
+        return conn.execute(
+            "SELECT EXISTS (SELECT 1 FROM emails WHERE user_id = %s AND account_id = %s)",
+            (user_id, account_id),
+        ).fetchone()["exists"]
+
+
 def get_thread_emails(user_id: str, account_id: str, thread_id: str) -> list[Row]:
     with db.tenant(user_id) as conn:
         return conn.execute(

@@ -11,7 +11,7 @@ from aws_lambda_powertools.event_handler.exceptions import BadRequestError, NotF
 from email_rag import repo
 from email_rag.config import settings
 from email_rag.handlers.sync import sync_account
-from email_rag.services import gmail, llm, rag, secrets, storage
+from email_rag.services import gmail, llm, queue, rag, secrets, storage
 from email_rag.services.mime import parse_raw
 
 logger = Logger()
@@ -158,7 +158,12 @@ def sync_inbox(account_id: str):
     """Request an incremental Gmail sync for one account owned by the caller."""
     user = current_user()
     account = require_account(user["id"], account_id)
-    return {"queued": sync_account(account)}
+    queued = sync_account(account)
+    if queued == 0 and not repo.has_emails(user["id"], account_id):
+        # An earlier backfill may still be waiting behind another account's messages.
+        newest, _ = gmail.GmailClient(account["secret_arn"]).list_message_ids(max_results=10)
+        queued = queue.enqueue_messages(account_id, newest, live=True)
+    return {"queued": queued}
 
 @app.get("/accounts/<account_id>/threads")
 def list_threads(account_id: str):

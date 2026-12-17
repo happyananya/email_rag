@@ -16,6 +16,7 @@ from email_rag.services.gmail import GmailClient
 
 logger = Logger()
 MAX_BACKFILL = int(os.environ.get("MAX_BACKFILL_MESSAGES", "2000"))
+INITIAL_LIVE_MESSAGES = 10
 
 
 def start(event, _context):
@@ -36,7 +37,15 @@ def start(event, _context):
 def list_page(event, _context):
     account = repo.get_account_by_id(event["account_id"])
     ids, next_token = GmailClient(account["secret_arn"]).list_message_ids(event["page_token"])
-    queued = event["queued"] + queue.enqueue_messages(event["account_id"], ids)
+    if event["page_token"] is None:
+        # Show the newest messages promptly even when an older account has a large backfill.
+        initial = ids[:INITIAL_LIVE_MESSAGES]
+        queue.enqueue_messages(event["account_id"], initial, live=True)
+        ids = ids[INITIAL_LIVE_MESSAGES:]
+        queued = event["queued"] + len(initial)
+    else:
+        queued = event["queued"]
+    queued += queue.enqueue_messages(event["account_id"], ids)
     return {
         "account_id": event["account_id"],
         "page_token": next_token,

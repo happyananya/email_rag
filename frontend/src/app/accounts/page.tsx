@@ -55,8 +55,8 @@ export default function AccountsPage() {
           <li key={a.id} className="row">
             <span>{a.email_address}</span>
             <span className="muted">
-              {a.provider} · {a.status}
-              {a.last_synced_at && ` · synced ${new Date(a.last_synced_at).toLocaleString()}`}
+              {a.provider} · {a.status === "active" ? "connected" : a.status}
+              {a.last_synced_at && ` · Gmail checked ${new Date(a.last_synced_at).toLocaleString()}`}
             </span>
             <span className="spacer" />
             <button disabled={!!busy} onClick={() => disconnect(a)}>
